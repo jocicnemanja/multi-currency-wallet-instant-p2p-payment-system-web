@@ -1,0 +1,51 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--primitive-space-4);
+  background-color: var(--color-overlay-backdrop);
+}
+
+.modal {
+  width: 100%;
+  max-width: 32rem;
+  background-color: var(--dialog-bg);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--dialog-radius);
+  overflow: hidden;
+}
+
+.dialog {
+  outline: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding: var(--primitive-space-4);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--primitive-text-lg);
+  font-weight: 600;
+}
+
+.body {
+  padding: var(--primitive-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--primitive-space-3);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--primitive-space-2);
+  padding: var(--primitive-space-3) var(--primitive-space-4);
+  border-top: 1px solid var(--color-border-default);
+}

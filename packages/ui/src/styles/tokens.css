@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Tier 1: Primitive Tokens (raw palette, spacing, typography, radii)
+   ========================================================================== */
+:root {
+  --primitive-color-neutral-0: #ffffff;
+  --primitive-color-neutral-50: #f8fafc;
+  --primitive-color-neutral-100: #f1f5f9;
+  --primitive-color-neutral-200: #e2e8f0;
+  --primitive-color-neutral-400: #94a3b8;
+  --primitive-color-neutral-600: #475569;
+  --primitive-color-neutral-800: #1e293b;
+  --primitive-color-neutral-900: #0f172a;
+  --primitive-color-neutral-950: #020617;
+
+  --primitive-color-blue-500: #3b82f6;
+  --primitive-color-blue-600: #2563eb;
+  --primitive-color-blue-700: #1d4ed8;
+  --primitive-color-green-600: #16a34a;
+  --primitive-color-amber-600: #d97706;
+  --primitive-color-red-500: #ef4444;
+  --primitive-color-red-600: #dc2626;
+
+  --primitive-space-1: 0.25rem;
+  --primitive-space-2: 0.5rem;
+  --primitive-space-3: 0.75rem;
+  --primitive-space-4: 1rem;
+  --primitive-space-6: 1.5rem;
+  --primitive-space-8: 2rem;
+
+  --primitive-radius-sm: 0.25rem;
+  --primitive-radius-md: 0.5rem;
+  --primitive-radius-lg: 0.75rem;
+
+  --primitive-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --primitive-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --primitive-text-sm: 0.875rem;
+  --primitive-text-base: 1rem;
+  --primitive-text-lg: 1.125rem;
+  --primitive-text-xl: 1.5rem;
+}
+
+/* ==========================================================================
+   Tier 2: Semantic Tokens (intent-based, themed via [data-theme])
+   ========================================================================== */
+:root,
+[data-theme='light'] {
+  --color-bg-canvas: var(--primitive-color-neutral-50);
+  --color-bg-surface: var(--primitive-color-neutral-0);
+  --color-bg-subtle: var(--primitive-color-neutral-100);
+  --color-border-default: var(--primitive-color-neutral-200);
+  --color-border-focus: var(--primitive-color-blue-600);
+  --color-text-primary: var(--primitive-color-neutral-900);
+  --color-text-secondary: var(--primitive-color-neutral-600);
+  --color-text-inverse: var(--primitive-color-neutral-0);
+  --color-accent-primary: var(--primitive-color-blue-600);
+  --color-accent-primary-hover: var(--primitive-color-blue-700);
+  --color-status-success: var(--primitive-color-green-600);
+  --color-status-warning: var(--primitive-color-amber-600);
+  --color-status-danger: var(--primitive-color-red-600);
+  --color-overlay-backdrop: rgb(15 23 42 / 0.45);
+}
+
+[data-theme='dark'] {
+  --color-bg-canvas: var(--primitive-color-neutral-950);
+  --color-bg-surface: var(--primitive-color-neutral-900);
+  --color-bg-subtle: var(--primitive-color-neutral-800);
+  --color-border-default: var(--primitive-color-neutral-800);
+  --color-border-focus: var(--primitive-color-blue-500);
+  --color-text-primary: var(--primitive-color-neutral-50);
+  --color-text-secondary: var(--primitive-color-neutral-400);
+  --color-text-inverse: var(--primitive-color-neutral-950);
+  --color-accent-primary: var(--primitive-color-blue-500);
+  --color-accent-primary-hover: var(--primitive-color-blue-600);
+  --color-status-success: #4ade80;
+  --color-status-warning: #fbbf24;
+  --color-status-danger: var(--primitive-color-red-500);
+  --color-overlay-backdrop: rgb(2 6 23 / 0.7);
+}
+
+/* ==========================================================================
+   Tier 3: Component Tokens (bound strictly to semantic tokens)
+   ========================================================================== */
+:root {
+  --card-bg: var(--color-bg-surface);
+  --card-border: var(--color-border-default);
+  --card-radius: var(--primitive-radius-lg);
+  --card-padding: var(--primitive-space-4);
+
+  --datatable-bg: var(--color-bg-surface);
+  --datatable-header-bg: var(--color-bg-subtle);
+  --datatable-row-border: var(--color-border-default);
+  --datatable-row-hover-bg: var(--color-bg-subtle);
+  --datatable-row-selected-bg: color-mix(in srgb, var(--color-accent-primary) 10%, transparent);
+
+  --button-radius: var(--primitive-radius-md);
+  --dialog-bg: var(--color-bg-surface);
+  --dialog-radius: var(--primitive-radius-lg);
+  --input-border: var(--color-border-default);
+  --input-radius: var(--primitive-radius-md);
+}

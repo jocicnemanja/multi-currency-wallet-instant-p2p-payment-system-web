@@ -1,0 +1,28 @@
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--primitive-space-2);
+  font-size: var(--primitive-text-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.indicator {
+  width: 1rem;
+  height: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--primitive-radius-sm);
+  background-color: var(--color-bg-surface);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.checkbox[data-selected] .indicator,
+.checkbox[data-indeterminate] .indicator {
+  background-color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}

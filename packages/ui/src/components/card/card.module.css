@@ -1,0 +1,22 @@
+.root {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding: var(--card-padding);
+  border-bottom: 1px solid var(--card-border);
+  font-weight: 600;
+}
+
+.body {
+  padding: var(--card-padding);
+}
+
+.footer {
+  padding: var(--card-padding);
+  border-top: 1px solid var(--card-border);
+}

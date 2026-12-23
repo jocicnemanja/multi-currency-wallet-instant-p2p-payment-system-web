@@ -1,0 +1,39 @@
+{
+  "name": "@repo/feature-finance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --environment node"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "catalog:",
+    "@repo/api-client": "workspace:",
+    "@repo/ui": "workspace:",
+    "@repo/utils": "workspace:",
+    "@tanstack/react-query": "catalog:",
+    "msw": "catalog:",
+    "react-hook-form": "catalog:",
+    "react-router": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
