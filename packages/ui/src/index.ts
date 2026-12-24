@@ -20,13 +20,24 @@ export { useDebouncedValue } from './hooks/use-debounced-value';
 export { Button, type ButtonProps, type ButtonVariant } from './components/button/button';
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox';
 export { Card, type CardRootProps, type CardSectionProps } from './components/card/card';
+export { DataGrid } from './components/data-grid/data-grid';
 export {
   DEFAULT_PAGE_SIZES,
-  DataGrid,
+  type DataGridAlign,
   type DataGridColumn,
+  type DataGridEmptyStateConfig,
+  type DataGridErrorStateConfig,
+  type DataGridLoadingStateConfig,
   type DataGridPage,
+  type DataGridPaginationConfig,
   type DataGridProps,
-} from './components/data-grid/data-grid';
+  type DataGridSelectionConfig,
+  type DataGridSelectionContext,
+  type DataGridSelectionMode,
+  type DataGridSort,
+  type DataGridSortDirection,
+  type DataGridSortingConfig,
+} from './components/data-grid/types';
 export {
   DataTable,
   type DataTableAlign,

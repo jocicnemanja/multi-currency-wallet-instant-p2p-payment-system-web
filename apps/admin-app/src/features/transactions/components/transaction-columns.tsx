@@ -58,7 +58,7 @@ export const TRANSACTION_COLUMNS: readonly DataGridColumn<Transaction>[] = [
     id: 'referenceCode',
     header: 'Reference',
     isRowHeader: true,
-    allowsSorting: true,
+    sortable: true,
     cell: (transaction) => (
       <div className={styles.primaryCell}>
         <code className={styles.refCode}>{transaction.referenceCode}</code>
@@ -69,13 +69,13 @@ export const TRANSACTION_COLUMNS: readonly DataGridColumn<Transaction>[] = [
   {
     id: 'counterpartyName',
     header: 'Counterparty',
-    allowsSorting: true,
+    sortable: true,
     cell: (transaction) => transaction.counterpartyName ?? '—',
   },
   {
     id: 'category',
     header: 'Category',
-    allowsSorting: true,
+    sortable: true,
     cell: (transaction) => (
       <span className={styles.categoryPill}>
         {getTransactionCategoryLabel(transaction.category)}
@@ -85,20 +85,20 @@ export const TRANSACTION_COLUMNS: readonly DataGridColumn<Transaction>[] = [
   {
     id: 'amountMinor',
     header: 'Amount',
-    allowsSorting: true,
+    sortable: true,
     align: 'right',
     cell: (transaction) => <TransactionAmount transaction={transaction} />,
   },
   {
     id: 'status',
     header: 'Status',
-    allowsSorting: true,
+    sortable: true,
     cell: (transaction) => <TransactionStatusPill status={transaction.status} />,
   },
   {
     id: 'occurredAt',
     header: 'Date',
-    allowsSorting: true,
+    sortable: true,
     cell: (transaction) => formatTransactionDate(transaction.occurredAt),
   },
   {

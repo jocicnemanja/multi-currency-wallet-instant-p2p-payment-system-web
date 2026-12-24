@@ -92,25 +92,28 @@ export function TransactionsPage() {
 
       <DataGrid
         aria-label="Transactions ledger"
-        pageData={transactionsQuery.data}
+        data={transactionsQuery.data}
         columns={TRANSACTION_COLUMNS}
         getRowId={(transaction) => transaction.id}
-        pageSize={params.size}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-        sort={params.sort}
-        onSortChange={toggleSort}
+        pagination={{
+          onPageChange: setPage,
+          onPageSizeChange: setSize,
+        }}
+        sorting={{
+          value: params.sort,
+          onChange: (next) => toggleSort(next.field),
+        }}
         isLoading={transactionsQuery.isLoading}
         isFetching={transactionsQuery.isFetching}
         isError={transactionsQuery.isError}
-        error={{
+        errorState={{
           title: 'Failed to load transactions',
           description: transactionsQuery.error?.message,
           onRetry: () => {
             void transactionsQuery.refetch();
           },
         }}
-        empty={{
+        emptyState={{
           title: 'No matching transactions',
           description: 'Try adjusting or resetting your search and filters.',
           action: hasActiveFilters ? (
