@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes } from 'react-router';
 
 import { createQueryClient } from './api/query-client';
 import styles from './app.module.css';
-import { TransactionsPage } from './features/transactions/components/transactions-page';
+import { TransactionsPage } from './features/transactions/transactions-page';
 
 export function App() {
   const [queryClient] = useState(() => createQueryClient());

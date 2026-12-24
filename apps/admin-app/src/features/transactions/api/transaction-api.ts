@@ -1,4 +1,4 @@
-import type { SpringPage } from '../../../types/spring-page';
+import type { PageResponse } from '@repo/api-client';
 import { getAvailableStatusAction, queryTransactionsPage } from '../domain/transaction-rules';
 import type { Transaction, TransactionListQuery } from '../types/transaction';
 import { getMockTransactions, updateMockTransactionStatus } from './transaction-mock-db';
@@ -34,20 +34,20 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Simulated Spring Boot REST API endpoint:
+ * Simulated REST API endpoint:
  * GET /api/v1/transactions?page=0&size=10&sort=occurredAt,desc&search=...&status=...&direction=...&category=...&currency=...
- * Returns an authentic Spring Data `Page<Transaction>` JSON response.
+ * Returns a paginated `PageResponse<Transaction>` JSON response.
  */
 export async function fetchTransactionsPage(
   query: TransactionListQuery,
   signal?: AbortSignal,
-): Promise<SpringPage<Transaction>> {
+): Promise<PageResponse<Transaction>> {
   await wait(simulatedLatencyMs, signal);
   return queryTransactionsPage(getMockTransactions(), query);
 }
 
 /**
- * Simulated Spring Boot REST API endpoint:
+ * Simulated REST API endpoint:
  * PATCH /api/v1/transactions/{id}/status
  */
 export async function advanceTransactionStatus(transactionId: string): Promise<Transaction> {

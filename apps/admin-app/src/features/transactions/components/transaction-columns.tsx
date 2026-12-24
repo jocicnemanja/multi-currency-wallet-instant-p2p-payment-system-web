@@ -1,7 +1,5 @@
-import { Button } from '@repo/ui';
-
-import type { DataGridColumn } from '../../../components/data-grid/data-grid';
-import { formatMoney } from '../../../domain/money';
+import { Button, type DataGridColumn } from '@repo/ui';
+import { formatCurrency } from '@repo/utils';
 import { useAdvanceTransactionStatusMutation } from '../api/transaction-queries';
 import {
   formatTransactionDate,
@@ -10,7 +8,7 @@ import {
   getTransactionStatusLabel,
 } from '../domain/transaction-rules';
 import type { Transaction, TransactionStatus } from '../types/transaction';
-import styles from './transactions-page.module.css';
+import styles from '../transactions-page.module.css';
 
 const STATUS_BADGE_CLASS: Record<TransactionStatus, string | undefined> = {
   POSTED: styles.badgePosted,
@@ -32,7 +30,7 @@ function TransactionAmount({ transaction }: { readonly transaction: Transaction 
   return (
     <span className={isCredit ? styles.amountCredit : styles.amountDebit}>
       {isCredit ? '+' : '−'}
-      {formatMoney(transaction.amount)}
+      {formatCurrency(transaction.amount)}
     </span>
   );
 }
@@ -72,7 +70,7 @@ export const TRANSACTION_COLUMNS: readonly DataGridColumn<Transaction>[] = [
     id: 'counterpartyName',
     header: 'Counterparty',
     allowsSorting: true,
-    cell: (transaction) => transaction.counterpartyName,
+    cell: (transaction) => transaction.counterpartyName ?? '—',
   },
   {
     id: 'category',

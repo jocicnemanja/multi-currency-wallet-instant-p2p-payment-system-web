@@ -21,6 +21,13 @@ export { Button, type ButtonProps, type ButtonVariant } from './components/butto
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox';
 export { Card, type CardRootProps, type CardSectionProps } from './components/card/card';
 export {
+  DEFAULT_PAGE_SIZES,
+  DataGrid,
+  type DataGridColumn,
+  type DataGridPage,
+  type DataGridProps,
+} from './components/data-grid/data-grid';
+export {
   DataTable,
   type DataTableAlign,
   type DataTableBodyProps,

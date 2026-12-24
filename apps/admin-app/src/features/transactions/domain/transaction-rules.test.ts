@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createMoney } from '../../../domain/money';
+import { createMoney } from '@repo/utils';
 import type { Transaction } from '../types/transaction';
 import {
   getAvailableStatusAction,
@@ -19,6 +19,7 @@ const SAMPLE_TRANSACTIONS: readonly Transaction[] = [
     direction: 'CREDIT',
     category: 'INVOICE',
     occurredAt: '2026-12-01T10:00:00Z',
+    createdAt: '2026-12-01T10:00:05Z',
   },
   {
     id: 't-2',
@@ -30,6 +31,7 @@ const SAMPLE_TRANSACTIONS: readonly Transaction[] = [
     direction: 'DEBIT',
     category: 'INFRASTRUCTURE',
     occurredAt: '2026-12-02T10:00:00Z',
+    createdAt: '2026-12-02T10:00:05Z',
   },
   {
     id: 't-3',
@@ -41,11 +43,12 @@ const SAMPLE_TRANSACTIONS: readonly Transaction[] = [
     direction: 'DEBIT',
     category: 'INFRASTRUCTURE',
     occurredAt: '2026-12-03T10:00:00Z',
+    createdAt: '2026-12-03T10:00:05Z',
   },
 ];
 
 describe('transaction-rules domain', () => {
-  it('filters, sorts by signed minor-unit amount, and builds Spring Page<Transaction>', () => {
+  it('filters, sorts by signed minor-unit amount, and builds a PageResponse<Transaction>', () => {
     const page = queryTransactionsPage(SAMPLE_TRANSACTIONS, {
       page: 0,
       size: 2,

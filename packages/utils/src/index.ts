@@ -9,9 +9,15 @@ export {
 
 export {
   CURRENCY_EXPONENTS,
+  SUPPORTED_CURRENCIES,
+  isSupportedCurrency,
+  getCurrencyExponent,
   createMoney,
+  fromMinor,
+  toMinor,
   parseMajorToMinor,
   addMoney,
+  subtractMoney,
   formatCurrency,
   formatMinorToMajorString,
   type CurrencyCode,

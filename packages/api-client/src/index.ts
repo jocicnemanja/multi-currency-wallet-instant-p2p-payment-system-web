@@ -25,3 +25,10 @@ export {
   useApiClient,
   type ApiClientProviderProps,
 } from './api-client-context';
+
+export type {
+  PageRequest,
+  PageResponse,
+  PageSort,
+  Pageable,
+} from './pagination';

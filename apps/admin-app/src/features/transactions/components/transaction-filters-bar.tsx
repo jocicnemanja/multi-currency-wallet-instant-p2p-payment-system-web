@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { CurrencyCode } from '../../../domain/money';
+import type { CurrencyCode } from '@repo/utils';
 import {
   getTransactionCategoryLabel,
   getTransactionDirectionLabel,
@@ -16,7 +16,7 @@ import type {
   TransactionFilters,
   TransactionStatus,
 } from '../types/transaction';
-import styles from './transactions-page.module.css';
+import styles from '../transactions-page.module.css';
 
 export interface TransactionFiltersBarProps {
   search: string;

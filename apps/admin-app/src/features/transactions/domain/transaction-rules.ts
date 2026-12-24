@@ -1,10 +1,15 @@
-import { buildSpringPage } from '../../../api/mock-spring-page';
-import { addMoney, createMoney, type CurrencyCode, type Money } from '../../../domain/money';
+import type { PageResponse } from '@repo/api-client';
+import {
+  TRANSACTION_CATEGORIES,
+  TRANSACTION_DIRECTIONS,
+  TRANSACTION_STATUSES,
+} from '@repo/models';
+import { addMoney, createMoney, subtractMoney, type CurrencyCode, type Money } from '@repo/utils';
+
+import { buildPageResponse } from '../../../api/mock-pagination';
 import { parseSortParam } from '../../../domain/table-params';
-import type { SpringPage } from '../../../types/spring-page';
 import type {
   Transaction,
-  TransactionCategory,
   TransactionDirection,
   TransactionListQuery,
   TransactionSortField,
@@ -20,23 +25,7 @@ const VALID_SORT_FIELDS: ReadonlySet<string> = new Set<TransactionSortField>([
   'occurredAt',
 ]);
 
-export const TRANSACTION_STATUSES: readonly TransactionStatus[] = [
-  'PENDING',
-  'POSTED',
-  'FAILED',
-  'REVERSED',
-];
-
-export const TRANSACTION_DIRECTIONS: readonly TransactionDirection[] = ['CREDIT', 'DEBIT'];
-
-export const TRANSACTION_CATEGORIES: readonly TransactionCategory[] = [
-  'INVOICE',
-  'SETTLEMENT',
-  'PAYROLL',
-  'SUBSCRIPTION',
-  'INFRASTRUCTURE',
-  'REFUND',
-];
+export { TRANSACTION_CATEGORIES, TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES };
 
 export const TRANSACTION_CURRENCIES: readonly CurrencyCode[] = ['USD', 'EUR', 'JPY', 'KWD'];
 
@@ -67,7 +56,7 @@ export function filterTransactions(
       return false;
     }
     if (normalizedSearch.length > 0) {
-      const haystack = `${tx.referenceCode} ${tx.description} ${tx.counterpartyName} ${tx.category} ${tx.id}`.toLowerCase();
+      const haystack = `${tx.referenceCode} ${tx.description} ${tx.counterpartyName ?? ''} ${tx.category} ${tx.id}`.toLowerCase();
       if (!haystack.includes(normalizedSearch)) {
         return false;
       }
@@ -97,23 +86,25 @@ export function sortTransactions(
       const signedB = b.direction === 'DEBIT' ? -b.amount.amountMinor : b.amount.amountMinor;
       return (signedA - signedB) * multiplier;
     }
-    return a[field].localeCompare(b[field], 'en', { sensitivity: 'base' }) * multiplier;
+    const left = a[field] ?? '';
+    const right = b[field] ?? '';
+    return left.localeCompare(right, 'en', { sensitivity: 'base' }) * multiplier;
   });
 
   return { items: sortedItems, sorted: true };
 }
 
 /**
- * Pure business rule: computes a Spring Boot `Page<Transaction>` payload.
+ * Pure business rule: computes a paginated `PageResponse<Transaction>` payload.
  */
 export function queryTransactionsPage(
   transactions: readonly Transaction[],
   query: TransactionListQuery,
-): SpringPage<Transaction> {
+): PageResponse<Transaction> {
   const filtered = filterTransactions(transactions, query);
   const { items, sorted } = sortTransactions(filtered, query.sort);
 
-  return buildSpringPage({
+  return buildPageResponse({
     items,
     page: query.page,
     size: query.size,
@@ -156,7 +147,7 @@ export function summarizeTransactionsByCurrency(
     currency,
     inflow: totals.inflow,
     outflow: totals.outflow,
-    net: createMoney(totals.inflow.amountMinor - totals.outflow.amountMinor, currency),
+    net: subtractMoney(totals.inflow, totals.outflow),
   }));
 }
 
@@ -195,7 +186,7 @@ export function getTransactionDirectionLabel(direction: TransactionDirection): s
   return direction === 'CREDIT' ? 'Credit (+)' : 'Debit (-)';
 }
 
-export function getTransactionCategoryLabel(category: TransactionCategory): string {
+export function getTransactionCategoryLabel(category: string): string {
   switch (category) {
     case 'INVOICE':
       return 'Invoice';
@@ -209,6 +200,8 @@ export function getTransactionCategoryLabel(category: TransactionCategory): stri
       return 'Infrastructure';
     case 'REFUND':
       return 'Refund';
+    default:
+      return category;
   }
 }
 

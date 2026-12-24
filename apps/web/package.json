@@ -12,13 +12,15 @@
     "test": "vitest run --environment jsdom --globals --passWithNoTests"
   },
   "dependencies": {
+    "@hookform/resolvers": "catalog:",
     "@repo/api-client": "workspace:",
-    "@repo/feature-finance": "workspace:",
+    "@repo/models": "workspace:*",
     "@repo/ui": "workspace:",
     "@repo/utils": "workspace:",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
     "react-router": "catalog:",
     "zod": "catalog:"
   },

@@ -1,29 +1,14 @@
-import type { CurrencyCode, Money } from '../../../domain/money';
-import type { SpringPageRequest } from '../../../types/spring-page';
+import type { PageRequest } from '@repo/api-client';
+import type {
+  Transaction,
+  TransactionCategory,
+  TransactionDirection,
+  TransactionStatus,
+} from '@repo/models';
+import type { CurrencyCode } from '@repo/utils';
 import type { FilterValues } from '../../../types/table';
 
-export type TransactionStatus = 'PENDING' | 'POSTED' | 'FAILED' | 'REVERSED';
-export type TransactionDirection = 'CREDIT' | 'DEBIT';
-
-export type TransactionCategory =
-  | 'PAYROLL'
-  | 'SUBSCRIPTION'
-  | 'INVOICE'
-  | 'SETTLEMENT'
-  | 'INFRASTRUCTURE'
-  | 'REFUND';
-
-export interface Transaction {
-  readonly id: string;
-  readonly referenceCode: string;
-  readonly description: string;
-  readonly counterpartyName: string;
-  readonly amount: Money;
-  readonly status: TransactionStatus;
-  readonly direction: TransactionDirection;
-  readonly category: TransactionCategory;
-  readonly occurredAt: string;
-}
+export type { Transaction, TransactionCategory, TransactionDirection, TransactionStatus };
 
 export interface TransactionFilters extends FilterValues {
   status: TransactionStatus | '';
@@ -32,7 +17,7 @@ export interface TransactionFilters extends FilterValues {
   currency: CurrencyCode | '';
 }
 
-export interface TransactionListQuery extends SpringPageRequest {
+export interface TransactionListQuery extends PageRequest {
   search?: string;
   status?: TransactionStatus | '';
   direction?: TransactionDirection | '';

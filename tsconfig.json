@@ -4,7 +4,7 @@
     { "path": "packages/utils" },
     { "path": "packages/api-client" },
     { "path": "packages/ui" },
-    { "path": "packages/features/finance" },
-    { "path": "apps/web" }
+    { "path": "apps/web" },
+    { "path": "apps/admin-app" }
   ]
 }

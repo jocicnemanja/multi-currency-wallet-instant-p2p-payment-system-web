@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { TransactionsPage } from '@repo/feature-finance';
+import { TransactionsPage } from '../features/finance';
 
 export function Component(): ReactElement {
   return <TransactionsPage />;

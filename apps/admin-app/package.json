@@ -12,7 +12,10 @@
     "test": "vitest run --environment jsdom --globals --passWithNoTests"
   },
   "dependencies": {
+    "@repo/api-client": "workspace:*",
+    "@repo/models": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@repo/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
