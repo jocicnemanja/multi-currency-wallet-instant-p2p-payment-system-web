@@ -37,7 +37,7 @@ function sortTransactions(
   });
 }
 
-export const financeMswHandlers = [
+export const transactionMswHandlers = [
   http.get('*/api/transactions', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() ?? '';

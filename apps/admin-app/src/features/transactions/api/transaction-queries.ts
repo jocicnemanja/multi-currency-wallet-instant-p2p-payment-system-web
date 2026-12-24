@@ -1,6 +1,12 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
-import { formatSortParam } from '../../../domain/table-params';
+import { formatSortParam } from '@repo/ui';
 import type { TableQueryParams } from '../../../types/table';
 import type { TransactionFilters, TransactionListQuery } from '../types/transaction';
 import { advanceTransactionStatus, fetchTransactionsPage } from './transaction-api';
@@ -26,14 +32,18 @@ export function toTransactionListQuery(
   };
 }
 
-export function useTransactionsQuery(params: TableQueryParams<TransactionFilters>) {
-  const query = toTransactionListQuery(params);
-
-  return useQuery({
+export function transactionsListQueryOptions(query: TransactionListQuery) {
+  return queryOptions({
     queryKey: transactionQueryKeys.list(query),
     queryFn: ({ signal }) => fetchTransactionsPage(query, signal),
     placeholderData: keepPreviousData,
   });
+}
+
+export function useTransactionsQuery(params: TableQueryParams<TransactionFilters>) {
+  const query = toTransactionListQuery(params);
+
+  return useQuery(transactionsListQueryOptions(query));
 }
 
 export function useAdvanceTransactionStatusMutation() {

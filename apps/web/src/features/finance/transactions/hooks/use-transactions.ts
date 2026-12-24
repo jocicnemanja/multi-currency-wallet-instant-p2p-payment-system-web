@@ -1,5 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useApiClient } from '@repo/api-client';
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
+import { useApiClient, type HttpClient } from '@repo/api-client';
 import { selectAllEntities, type NormalizedCollection } from '@repo/utils';
 import { TRANSACTION_QUERY_KEYS } from '../services/transaction-keys';
 import { fetchTransactions } from '../services/transaction.service';
@@ -32,13 +32,19 @@ function toTransactionsView(result: TransactionsPageResult): TransactionsView {
   };
 }
 
+export function transactionsQueryOptions(apiClient: HttpClient, filters: TransactionFilters) {
+  return queryOptions({
+    queryKey: TRANSACTION_QUERY_KEYS.list(filters),
+    queryFn: ({ signal }) => fetchTransactions(apiClient, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useTransactions(filters: TransactionFilters) {
   const apiClient = useApiClient();
 
   return useQuery({
-    queryKey: TRANSACTION_QUERY_KEYS.list(filters),
-    queryFn: ({ signal }) => fetchTransactions(apiClient, filters, signal),
-    placeholderData: keepPreviousData,
+    ...transactionsQueryOptions(apiClient, filters),
     select: toTransactionsView,
   });
 }

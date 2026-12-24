@@ -7,7 +7,7 @@ import {
   parseTableSearchParams,
   serializeTableSearchParams,
   type TableParamsDefaults,
-} from '../domain/table-params';
+} from '@repo/ui';
 import type { FilterValues, SortState, TableQueryParams } from '../types/table';
 
 export interface UseTableParamsOptions<TFilters extends FilterValues> {

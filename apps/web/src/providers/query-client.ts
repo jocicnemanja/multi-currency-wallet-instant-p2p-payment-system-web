@@ -7,7 +7,6 @@ export function createQueryClient(): QueryClient {
       queries: {
         staleTime: 30_000,
         gcTime: 5 * 60_000,
-        refetchOnWindowFocus: false,
         retry: (failureCount, error) => {
           if (isApiError(error)) {
             return error.isRetryable && failureCount < 2;

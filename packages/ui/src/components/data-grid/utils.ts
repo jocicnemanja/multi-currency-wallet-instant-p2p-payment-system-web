@@ -1,16 +1,29 @@
-import type { FilterValues, SortDirection, SortState, TableQueryParams } from '../types/table';
+import type { DataGridSort, DataGridSortDirection } from './types';
 
-export interface TableParamsDefaults<TFilters extends FilterValues> {
-  page: number;
-  size: number;
-  allowedPageSizes: readonly number[];
-  sort: SortState | null;
-  filters: TFilters;
+export type FilterValues = Record<string, string>;
+
+export interface TableQueryParams<TFilters extends FilterValues = FilterValues> {
+  /** Zero-based page index matching Spring Data `Pageable`. */
+  readonly page: number;
+  /** Number of items per page. */
+  readonly size: number;
+  /** Optional sort state serialized in URL as `field,direction` (Spring format). */
+  readonly sort: DataGridSort | null;
+  /** Free-text search query. */
+  readonly search: string;
+  /** Domain-specific URL-synced filter map. */
+  readonly filters: TFilters;
 }
 
-export const DEFAULT_PAGE_SIZES = [5, 10, 20, 50] as const;
+export interface TableParamsDefaults<TFilters extends FilterValues> {
+  readonly page: number;
+  readonly size: number;
+  readonly allowedPageSizes: readonly number[];
+  readonly sort: DataGridSort | null;
+  readonly filters: TFilters;
+}
 
-export function parseSortParam(raw: string | null): SortState | null {
+export function parseSortParam(raw: string | null): DataGridSort | null {
   if (!raw) {
     return null;
   }
@@ -19,18 +32,21 @@ export function parseSortParam(raw: string | null): SortState | null {
   if (!trimmedField) {
     return null;
   }
-  const direction: SortDirection = dir === 'desc' ? 'desc' : 'asc';
+  const direction: DataGridSortDirection = dir === 'desc' ? 'desc' : 'asc';
   return { field: trimmedField, direction };
 }
 
-export function formatSortParam(sort: SortState | null): string | undefined {
+export function formatSortParam(sort: DataGridSort | null): string | undefined {
   if (!sort) {
     return undefined;
   }
   return `${sort.field},${sort.direction}`;
 }
 
-export function getNextSortState(current: SortState | null, field: string): SortState | null {
+export function getNextSortState(
+  current: DataGridSort | null,
+  field: string,
+): DataGridSort | null {
   if (!current || current.field !== field) {
     return { field, direction: 'asc' };
   }
@@ -41,7 +57,7 @@ export function getNextSortState(current: SortState | null, field: string): Sort
 }
 
 export function parseTableSearchParams<TFilters extends FilterValues>(
-  searchParams: URLSearchParams,
+  searchParams: Readonly<Pick<URLSearchParams, 'get'>>,
   defaults: TableParamsDefaults<TFilters>,
 ): TableQueryParams<TFilters> {
   const rawPage = searchParams.get('page');

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_PAGE_SIZES } from './types';
 import {
-  DEFAULT_PAGE_SIZES,
   formatSortParam,
   getNextSortState,
   parseSortParam,
   parseTableSearchParams,
   serializeTableSearchParams,
-} from './table-params';
+} from './utils';
 
 const DEFAULTS = {
   page: 0,
@@ -17,9 +17,11 @@ const DEFAULTS = {
   filters: { status: '', currency: '' },
 };
 
-describe('table-params domain', () => {
+describe('data-grid utils', () => {
   it('parses valid URLSearchParams into typed table params', () => {
-    const raw = new URLSearchParams('page=2&size=20&sort=amountMinor,asc&search=adyen&status=POSTED&currency=EUR');
+    const raw = new URLSearchParams(
+      'page=2&size=20&sort=amountMinor,asc&search=adyen&status=POSTED&currency=EUR',
+    );
     const parsed = parseTableSearchParams(raw, DEFAULTS);
 
     expect(parsed).toEqual({
@@ -69,6 +71,9 @@ describe('table-params domain', () => {
   it('formats and parses Spring sort strings consistently', () => {
     const formatted = formatSortParam({ field: 'referenceCode', direction: 'desc' });
     expect(formatted).toBe('referenceCode,desc');
-    expect(parseSortParam(formatted ?? null)).toEqual({ field: 'referenceCode', direction: 'desc' });
+    expect(parseSortParam(formatted ?? null)).toEqual({
+      field: 'referenceCode',
+      direction: 'desc',
+    });
   });
 });

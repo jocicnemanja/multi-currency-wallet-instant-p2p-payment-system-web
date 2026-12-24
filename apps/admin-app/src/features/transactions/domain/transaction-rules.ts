@@ -7,7 +7,7 @@ import {
 import { addMoney, createMoney, subtractMoney, type CurrencyCode, type Money } from '@repo/utils';
 
 import { buildPageResponse } from '../../../api/mock-pagination';
-import { parseSortParam } from '../../../domain/table-params';
+import { parseSortParam } from '@repo/ui';
 import type {
   Transaction,
   TransactionDirection,

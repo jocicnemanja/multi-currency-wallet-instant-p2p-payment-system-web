@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { ApiError, HttpClient } from '@repo/api-client';
 import { selectAllEntities } from '@repo/utils';
-import { financeMswHandlers, resetTransactionsStore } from '../mocks/transaction.handlers';
+import { resetTransactionsStore, transactionMswHandlers } from '../mocks/transaction.handlers';
 import { DEFAULT_TRANSACTION_FILTERS } from '../types/transaction.filters';
 import {
   createTransaction,
@@ -12,7 +12,7 @@ import {
   updateTransaction,
 } from './transaction.service';
 
-const server = setupServer(...financeMswHandlers);
+const server = setupServer(...transactionMswHandlers);
 
 const BASE_URL = 'http://localhost/api';
 

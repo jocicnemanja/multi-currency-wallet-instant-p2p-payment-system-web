@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useMemo, type ReactElement, type ReactNode } from 'react';
+import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { ApiClientProvider, HttpClient } from '@repo/api-client';
 import { ToastProvider } from '@repo/ui';
 import { createConsoleLogger } from '@repo/utils';
@@ -12,7 +12,7 @@ export interface AppProvidersProps {
 }
 
 export function AppProviders({ env, children }: AppProvidersProps): ReactElement {
-  const queryClient = useMemo(() => createQueryClient(), []);
+  const [queryClient] = useState(() => createQueryClient());
   const apiClient = useMemo(
     () =>
       new HttpClient({

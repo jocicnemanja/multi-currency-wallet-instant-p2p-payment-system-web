@@ -39,6 +39,16 @@ export {
   type DataGridSortingConfig,
 } from './components/data-grid/types';
 export {
+  formatSortParam,
+  getNextSortState,
+  parseSortParam,
+  parseTableSearchParams,
+  serializeTableSearchParams,
+  type FilterValues,
+  type TableParamsDefaults,
+  type TableQueryParams,
+} from './components/data-grid/utils';
+export {
   DataTable,
   type DataTableAlign,
   type DataTableBodyProps,
