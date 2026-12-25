@@ -1,110 +1,96 @@
-import { Button, type DataGridColumn } from '@repo/ui';
-import { formatCurrency } from '@repo/utils';
-import { useAdvanceTransactionStatusMutation } from '../api/transaction-queries';
-import {
-  formatTransactionDate,
-  getAvailableStatusAction,
-  getTransactionCategoryLabel,
-  getTransactionStatusLabel,
-} from '../domain/transaction-rules';
-import type { Transaction, TransactionStatus } from '../types/transaction';
+import { Badge, Button, type DataGridColumn } from '@repo/ui';
 import styles from '../transactions-page.module.css';
+import type { TransactionRowView, TransactionSortField } from '../types/transaction.types';
 
-const STATUS_BADGE_CLASS: Record<TransactionStatus, string | undefined> = {
-  POSTED: styles.badgePosted,
-  PENDING: styles.badgePending,
-  FAILED: styles.badgeFailed,
-  REVERSED: styles.badgeReversed,
-};
-
-function TransactionStatusPill({ status }: { readonly status: TransactionStatus }) {
-  return (
-    <span className={`${styles.badge} ${STATUS_BADGE_CLASS[status]}`}>
-      {getTransactionStatusLabel(status)}
-    </span>
-  );
+export interface CreateTransactionColumnsOptions {
+  readonly pendingStatusId: string | null;
+  readonly onInspect: (id: string) => void;
+  readonly onAdvanceStatus: (id: string) => void;
 }
 
-function TransactionAmount({ transaction }: { readonly transaction: Transaction }) {
-  const isCredit = transaction.direction === 'CREDIT';
-  return (
-    <span className={isCredit ? styles.amountCredit : styles.amountDebit}>
-      {isCredit ? '+' : '−'}
-      {formatCurrency(transaction.amount)}
-    </span>
-  );
+export function createTransactionColumns({
+  pendingStatusId,
+  onInspect,
+  onAdvanceStatus,
+}: CreateTransactionColumnsOptions): readonly DataGridColumn<
+  TransactionRowView,
+  TransactionSortField
+>[] {
+  return [
+    {
+      id: 'referenceCode',
+      header: 'Reference',
+      isRowHeader: true,
+      sortable: true,
+      cell: (row) => (
+        <div className={styles.primaryCell}>
+          <code className={styles.refCode}>{row.referenceCode}</code>
+          <span className={styles.subText}>{row.description}</span>
+        </div>
+      ),
+    },
+    {
+      id: 'counterpartyName',
+      header: 'Counterparty',
+      sortable: true,
+      cell: (row) => row.counterparty,
+    },
+    {
+      id: 'category',
+      header: 'Category',
+      sortable: true,
+      cell: (row) => <Badge>{row.categoryLabel}</Badge>,
+    },
+    {
+      id: 'amountMinor',
+      header: 'Amount',
+      sortable: true,
+      align: 'right',
+      cell: (row) => (
+        <span className={styles.amount} data-tone={row.amountTone}>
+          {row.signedAmountLabel}
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      sortable: true,
+      cell: (row) => <Badge tone={row.statusTone}>{row.statusLabel}</Badge>,
+    },
+    {
+      id: 'occurredAt',
+      header: 'Date',
+      sortable: true,
+      cell: (row) => row.dateLabel,
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      align: 'right',
+      cell: (row) => (
+        <div className={styles.rowActions}>
+          <Button
+            variant="ghost"
+            aria-label={`Inspect ${row.referenceCode}`}
+            onPress={() => onInspect(row.id)}
+          >
+            Inspect
+          </Button>
+          {row.statusActionLabel ? (
+            <Button
+              variant="secondary"
+              aria-label={`${row.statusActionLabel} ${row.referenceCode}`}
+              isDisabled={pendingStatusId === row.id}
+              onPress={() => onAdvanceStatus(row.id)}
+            >
+              {pendingStatusId === row.id ? 'Saving…' : row.statusActionLabel}
+            </Button>
+          ) : (
+            <span className={styles.subText}>Final</span>
+          )}
+        </div>
+      ),
+    },
+  ];
 }
-
-function TransactionStatusAction({ transaction }: { readonly transaction: Transaction }) {
-  const advanceStatusMutation = useAdvanceTransactionStatusMutation();
-  const action = getAvailableStatusAction(transaction.status);
-
-  if (!action) {
-    return <span className={styles.mutedText}>Final</span>;
-  }
-  return (
-    <Button
-      variant="secondary"
-      isDisabled={advanceStatusMutation.isPending}
-      onPress={() => advanceStatusMutation.mutate(transaction.id)}
-    >
-      {advanceStatusMutation.isPending ? 'Saving...' : action.label}
-    </Button>
-  );
-}
-
-export const TRANSACTION_COLUMNS: readonly DataGridColumn<Transaction>[] = [
-  {
-    id: 'referenceCode',
-    header: 'Reference',
-    isRowHeader: true,
-    sortable: true,
-    cell: (transaction) => (
-      <div className={styles.primaryCell}>
-        <code className={styles.refCode}>{transaction.referenceCode}</code>
-        <span className={styles.subText}>{transaction.description}</span>
-      </div>
-    ),
-  },
-  {
-    id: 'counterpartyName',
-    header: 'Counterparty',
-    sortable: true,
-    cell: (transaction) => transaction.counterpartyName ?? '—',
-  },
-  {
-    id: 'category',
-    header: 'Category',
-    sortable: true,
-    cell: (transaction) => (
-      <span className={styles.categoryPill}>
-        {getTransactionCategoryLabel(transaction.category)}
-      </span>
-    ),
-  },
-  {
-    id: 'amountMinor',
-    header: 'Amount',
-    sortable: true,
-    align: 'right',
-    cell: (transaction) => <TransactionAmount transaction={transaction} />,
-  },
-  {
-    id: 'status',
-    header: 'Status',
-    sortable: true,
-    cell: (transaction) => <TransactionStatusPill status={transaction.status} />,
-  },
-  {
-    id: 'occurredAt',
-    header: 'Date',
-    sortable: true,
-    cell: (transaction) => formatTransactionDate(transaction.occurredAt),
-  },
-  {
-    id: 'actions',
-    header: 'Action',
-    align: 'right',
-    cell: (transaction) => <TransactionStatusAction transaction={transaction} />,
-  },
-];

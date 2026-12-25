@@ -1,7 +1,6 @@
-/**
- * Centralized ISO 4217 minor-unit exponent table.
- * All money amounts are stored and calculated strictly as integer minor units.
- */
+import type { CurrencyCode, CurrencyExponent, Money } from '@repo/types';
+import { AppError } from '../error/app-error';
+
 export const CURRENCY_EXPONENTS = {
   USD: 2,
   EUR: 2,
@@ -14,18 +13,11 @@ export const CURRENCY_EXPONENTS = {
   BHD: 3,
   KWD: 3,
   TND: 3,
-} as const satisfies Readonly<Record<string, 0 | 2 | 3>>;
-
-export type CurrencyCode = keyof typeof CURRENCY_EXPONENTS;
+} as const satisfies Readonly<Record<CurrencyCode, CurrencyExponent>>;
 
 export const SUPPORTED_CURRENCIES: readonly CurrencyCode[] = Object.keys(
   CURRENCY_EXPONENTS,
 ) as CurrencyCode[];
-
-export interface Money {
-  readonly amountMinor: number;
-  readonly currency: CurrencyCode;
-}
 
 const VALID_DECIMAL_PATTERN = /^(-)?(\d+)(?:\.(\d+))?$/;
 
@@ -33,7 +25,17 @@ export function isSupportedCurrency(code: string): code is CurrencyCode {
   return Object.prototype.hasOwnProperty.call(CURRENCY_EXPONENTS, code);
 }
 
-export function getCurrencyExponent(currency: string): 0 | 2 | 3 {
+export function assertSupportedCurrency(code: string): CurrencyCode {
+  if (isSupportedCurrency(code)) {
+    return code;
+  }
+  throw new AppError(`Unsupported currency code: "${code}"`, {
+    code: 'VALIDATION_ERROR',
+    context: { currency: code },
+  });
+}
+
+export function getCurrencyExponent(currency: string): CurrencyExponent {
   if (!isSupportedCurrency(currency)) {
     throw new RangeError(`Unsupported ISO 4217 currency code: "${currency}"`);
   }
@@ -48,9 +50,6 @@ export function createMoney(amountMinor: number, currency: CurrencyCode): Money 
   return { amountMinor: amountMinor === 0 ? 0 : amountMinor, currency };
 }
 
-/**
- * Exact decimal string representation from integer minor units without floating-point division.
- */
 export function fromMinor(amountMinor: number, currency: CurrencyCode): string {
   const exponent = getCurrencyExponent(currency);
   if (!Number.isSafeInteger(amountMinor)) {
@@ -69,10 +68,6 @@ export function fromMinor(amountMinor: number, currency: CurrencyCode): string {
   return `${isNegative ? '-' : ''}${padded.slice(0, splitIndex)}.${padded.slice(splitIndex)}`;
 }
 
-/**
- * Strict boundary parser: converts a decimal string to integer minor units.
- * Rejects inputs with more decimals than the currency's ISO 4217 exponent.
- */
 export function toMinor(decimalInput: string, currency: CurrencyCode): number {
   const exponent = getCurrencyExponent(currency);
   const trimmed = decimalInput.trim();
@@ -99,9 +94,6 @@ export function toMinor(decimalInput: string, currency: CurrencyCode): number {
   return value === 0 ? 0 : value;
 }
 
-/**
- * String-safe major-unit to integer minor-unit parser returning a `Money` value.
- */
 export function parseMajorToMinor(rawAmount: string, currency: CurrencyCode): Money {
   return createMoney(toMinor(rawAmount, currency), currency);
 }
@@ -145,9 +137,6 @@ function getCurrencyFormatter(locale: string, currency: CurrencyCode): Intl.Numb
   return formatter;
 }
 
-/**
- * Presentation-only locale formatter (final step; never parse this output back).
- */
 export function formatCurrency(money: Money, locale = 'en-US'): string {
   const decimalString = fromMinor(money.amountMinor, money.currency);
   return getCurrencyFormatter(locale, money.currency).format(Number(decimalString));

@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
-import { TransactionsPage } from '../features/finance';
+import { TransactionsPage } from '../features/transactions';
+import { useAppEnv } from '../providers/app-providers';
 
 export function Component(): ReactElement {
-  return <TransactionsPage />;
+  const { defaultLocale, defaultTimeZone } = useAppEnv();
+  return <TransactionsPage locale={defaultLocale} timeZone={defaultTimeZone} />;
 }

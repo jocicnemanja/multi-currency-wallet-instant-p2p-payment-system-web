@@ -1,43 +1,68 @@
 # multi-currency-wallet-instant-p2p-payment-system-web
 
-A production-ready React 19 + TypeScript monorepo foundation structured around Juntao Qiu's frontend architecture principles and the **CCDAO Framework** (Collect Constraints, Component & Interaction Structure, Data & State Modeling, API & Synchronization Design, Optimization/Operation/Observability).
+A React 19 + TypeScript monorepo with a customer wallet app and a back-office admin app.
 
-## Package Map
+## Packages
 
-| Package | Path | Responsibility |
-| --- | --- | --- |
-| `@repo/web` | `apps/web` | App shell, Zod env validation, providers, React Router v7 lazy routes, MSW bootstrap |
-| `@repo/feature-finance` | `packages/features/finance` | Vertical domain slice (`transactions/`) with layered separation and MSW handlers |
-| `@repo/ui` | `packages/ui` | Pure CSS design tokens (`primitive` → `semantic` → `component`), CSS Modules, React Aria compound primitives, headless UI hooks |
-| `@repo/api-client` | `packages/api-client` | Dependency-injected `HttpClient`, `ApiError`, cancellation, bounded retry policy, `Idempotency-Key` support, React context provider |
-| `@repo/utils` | `packages/utils` | Pure, framework-agnostic utilities (`collection/`, `money/`, `date/`, `url/`, `error/`, `telemetry/`) |
-| `@repo/config` | `packages/config` | Shared ESLint (with `eslint-plugin-boundaries`), Prettier, and `tsconfig` presets |
+| Package            | Path                  | Responsibility                                                                                                      |
+| ------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `@repo/web`        | `apps/web`            | Customer app: transaction CRUD, filters, CSV export                                                                 |
+| `@repo/admin-app`  | `apps/admin-app`      | Admin app: transaction CRUD plus status transitions                                                                 |
+| `@repo/types`      | `packages/types`      | Shared generic contracts with no runtime code: `PageResponse<T>`, `SortState`, `DtoMapper`, `Money`, `SelectOption` |
+| `@repo/utils`      | `packages/utils`      | Framework-agnostic helpers: money, date, pagination, URL table params, file download, errors, logging               |
+| `@repo/api-client` | `packages/api-client` | `HttpClient`, `ApiError`, retry policy, `ApiClientProvider`                                                         |
+| `@repo/ui`         | `packages/ui`         | Design tokens, accessible components (`DataGrid`, `Dialog`, `AppShell`, …), UI hooks                                |
+| `@repo/config`     | `packages/config`     | Shared ESLint, Prettier, and `tsconfig` presets                                                                     |
 
-## Architectural Rules
+Packages stay generic. Anything that knows about a business entity lives in `apps/*/src/features/<feature>/`.
 
-- **Dependency direction** (enforced by `eslint-plugin-boundaries` and strict `package.json` `"exports"`):
-  `apps/web` → `packages/features/*` → `@repo/ui`, `@repo/api-client`, `@repo/utils`
-- **No cross-feature imports** between packages in `packages/features/*`.
-- **React Aria encapsulation**: only `@repo/ui` may import from `react-aria-components`.
-- **Layered feature structure**:
-  - `components/` — pure presentation and composition
-  - `hooks/` — headless state orchestration (TanStack Query, React Router search params, React Hook Form + Zod)
-  - `schemas/`, `mappers/`, `utils/` — pure TypeScript (zero React imports, unit-tested in Node)
-  - `services/` — thin HTTP gateway over `@repo/api-client`
-- **Money precision**: integer minor units (`{ amountMinor: number; currency: CurrencyCode }`) with string-safe parsing.
-- **Styling**: pure CSS custom properties with `[data-theme="light" | "dark"]` + CSS Modules only.
+## Feature structure
 
-## Common Commands
+Both apps use the same layout. Unit tests sit next to the file they cover; the page-level test sits next to the route in `src/routes/`, because it needs the app's providers.
+
+```text
+src/features/<feature>/
+├── api/          HTTP calls and query keys; accepts and returns domain types
+├── components/   Presentation only: data and callbacks in via props
+├── domain/       Pure business rules
+├── hooks/        Queries, mutations, forms, and the use-<feature>-page controller
+├── mappers/      DTO <-> domain, form <-> domain, and domain -> view model
+├── mocks/        MSW handlers and fixtures
+├── schemas/      Zod form schemas
+├── types/        Wire DTOs (*.dto.ts) and domain types (*.types.ts)
+├── <feature>-page.tsx
+└── index.ts      The only file the rest of the app imports
+```
+
+A feature gets everything app-specific as props. The route reads the locale and time zone from `useAppEnv()` and passes them to the page.
+
+## Rules enforced by ESLint
+
+- Dependencies point one way: apps → `ui`, `api-client` → `utils` → `types`. Apps may use every package.
+- Features import packages only: not other features, and not the app around them (`providers/`, `routes/`, `config/`).
+- App code imports a feature through its `index.ts`. `mocks/` is the one exception, for the MSW worker and route tests.
+- Apps do not import from each other.
+- Files in `components/` cannot import queries, mutations, the API client, mappers, domain rules, or DTOs, and cannot call `window.confirm`.
+- Only `@repo/ui` imports `react-aria-components`.
+
+## Conventions
+
+- Money is stored as integer minor units with an ISO 4217 currency; different currencies are never summed.
+- List endpoints return a 0-based `PageResponse<T>`, rendered with `DataGrid`.
+- `HttpClient` owns retries, so TanStack Query's `retry` is disabled.
+- Styling uses CSS Modules and the tokens in `packages/ui/src/styles/tokens.css`.
+
+## Commands
 
 ```bash
 pnpm install
+pnpm dev
 pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
-pnpm dev
 ```
 
-## Local Mocking (MSW)
+## Local mocks
 
-`apps/web/public/mockServiceWorker.js` is initialized for dev mode. Set `VITE_ENABLE_MOCKS=true` in `apps/web/.env` (see `apps/web/.env.example`) to serve deterministic mock data from `@repo/feature-finance`.
+In development both apps serve API requests from MSW. To use a real backend, set `VITE_ENABLE_MOCKS=false` and `VITE_API_BASE_URL` in the app's `.env` (see `.env.example`). Mocks only run in development.

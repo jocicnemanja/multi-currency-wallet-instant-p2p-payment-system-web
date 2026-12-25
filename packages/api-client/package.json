@@ -12,6 +12,7 @@
     "test": "vitest run --environment node"
   },
   "dependencies": {
+    "@repo/types": "workspace:*",
     "@repo/utils": "workspace:*"
   },
   "peerDependencies": {

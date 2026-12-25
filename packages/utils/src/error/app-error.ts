@@ -1,4 +1,9 @@
-export type AppErrorCode = 'UNKNOWN_ERROR' | 'VALIDATION_ERROR' | 'API_ERROR' | 'FINANCE_ERROR';
+export type AppErrorCode =
+  | 'UNKNOWN_ERROR'
+  | 'VALIDATION_ERROR'
+  | 'DOMAIN_ERROR'
+  | 'API_ERROR'
+  | (string & {});
 
 export interface AppErrorOptions {
   readonly code: AppErrorCode;

@@ -87,11 +87,11 @@
   --card-radius: var(--primitive-radius-lg);
   --card-padding: var(--primitive-space-4);
 
-  --datatable-bg: var(--color-bg-surface);
-  --datatable-header-bg: var(--color-bg-subtle);
-  --datatable-row-border: var(--color-border-default);
-  --datatable-row-hover-bg: var(--color-bg-subtle);
-  --datatable-row-selected-bg: color-mix(in srgb, var(--color-accent-primary) 10%, transparent);
+  --datagrid-bg: var(--color-bg-surface);
+  --datagrid-header-bg: var(--color-bg-subtle);
+  --datagrid-row-border: var(--color-border-default);
+  --datagrid-row-hover-bg: var(--color-bg-subtle);
+  --datagrid-row-selected-bg: color-mix(in srgb, var(--color-accent-primary) 10%, transparent);
 
   --button-radius: var(--primitive-radius-md);
   --dialog-bg: var(--color-bg-surface);

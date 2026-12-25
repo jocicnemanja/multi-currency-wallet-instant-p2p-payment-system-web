@@ -14,12 +14,14 @@
     "test": "vitest run --environment jsdom --globals"
   },
   "dependencies": {
-    "@repo/utils": "workspace:",
+    "@repo/types": "workspace:*",
+    "@repo/utils": "workspace:*",
     "react-aria-components": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
@@ -32,6 +34,7 @@
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-router": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "catalog:"

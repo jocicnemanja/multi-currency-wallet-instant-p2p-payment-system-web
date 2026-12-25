@@ -1,5 +1,5 @@
+import type { CurrencyCode } from '@repo/types';
 import { describe, expect, it } from 'vitest';
-
 import {
   addMoney,
   createMoney,
@@ -11,7 +11,6 @@ import {
   parseMajorToMinor,
   subtractMoney,
   toMinor,
-  type CurrencyCode,
 } from './money';
 
 describe('money (ISO 4217 integer minor units)', () => {

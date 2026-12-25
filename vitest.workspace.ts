@@ -8,6 +8,7 @@ export default defineWorkspace([
       include: [
         'packages/utils/src/**/*.test.ts',
         'packages/api-client/src/**/*.test.ts',
+        'packages/ui/src/**/*.test.ts',
         'apps/web/src/**/*.test.ts',
         'apps/admin-app/src/**/*.test.ts',
       ],

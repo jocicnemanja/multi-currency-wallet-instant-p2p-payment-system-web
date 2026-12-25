@@ -5,7 +5,7 @@ const ENV_SCHEMA = z.object({
   VITE_ENABLE_MOCKS: z
     .enum(['true', 'false'])
     .optional()
-    .transform((value) => value === 'true'),
+    .transform((value) => value !== 'false'),
   VITE_DEFAULT_LOCALE: z.string().min(2).default('en-US'),
   VITE_DEFAULT_TIMEZONE: z.string().min(2).default('UTC'),
 });
@@ -21,7 +21,7 @@ export function parseEnv(rawEnv: ImportMetaEnv): AppEnv {
   const parsed = ENV_SCHEMA.parse(rawEnv);
   return {
     apiBaseUrl: parsed.VITE_API_BASE_URL,
-    enableMocks: parsed.VITE_ENABLE_MOCKS ?? false,
+    enableMocks: parsed.VITE_ENABLE_MOCKS,
     defaultLocale: parsed.VITE_DEFAULT_LOCALE,
     defaultTimeZone: parsed.VITE_DEFAULT_TIMEZONE,
   };

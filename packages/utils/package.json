@@ -11,6 +11,9 @@
     "lint": "eslint .",
     "test": "vitest run --environment node"
   },
+  "dependencies": {
+    "@repo/types": "workspace:*"
+  },
   "devDependencies": {
     "@repo/config": "workspace:*",
     "eslint": "catalog:",

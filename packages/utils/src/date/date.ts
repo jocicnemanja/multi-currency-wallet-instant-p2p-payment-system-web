@@ -1,5 +1,4 @@
-export type IsoDateString = string;
-export type IsoTimestampString = string;
+import type { IsoDateString, IsoTimestampString } from '@repo/types';
 
 export interface FormatLocalDateOptions {
   readonly locale?: string;

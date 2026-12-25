@@ -1,0 +1,113 @@
+import type { FormEventHandler, ReactElement } from 'react';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { Button, Dialog, FormField } from '@repo/ui';
+import type { TransactionFormValues } from '../schemas/transaction-form.schema';
+import type { TransactionFormOptions } from '../types/transaction.types';
+
+const TEXT_FIELDS = [
+  { name: 'description', label: 'Description' },
+  { name: 'counterpartyName', label: 'Counterparty' },
+  { name: 'amount', label: 'Amount', inputMode: 'decimal', placeholder: '0.00' },
+] as const;
+
+const SELECT_FIELDS = [
+  { name: 'currency', label: 'Currency' },
+  { name: 'direction', label: 'Direction' },
+  { name: 'category', label: 'Category' },
+] as const;
+
+const DATE_FIELD = { name: 'occurredAt', label: 'Occurred date', type: 'date' } as const;
+
+export interface TransactionFormModalProps {
+  readonly isOpen: boolean;
+  readonly title: string;
+  readonly options: TransactionFormOptions;
+  readonly register: UseFormRegister<TransactionFormValues>;
+  readonly errors: FieldErrors<TransactionFormValues>;
+  readonly isSubmitting: boolean;
+  readonly onSubmit: FormEventHandler<HTMLFormElement>;
+  readonly onClose: () => void;
+}
+
+export function TransactionFormModal({
+  isOpen,
+  title,
+  options,
+  register,
+  errors,
+  isSubmitting,
+  onSubmit,
+  onClose,
+}: TransactionFormModalProps): ReactElement {
+  const renderInput = ({
+    name,
+    label,
+    ...inputProps
+  }: (typeof TEXT_FIELDS)[number] | typeof DATE_FIELD) => {
+    const message = errors[name]?.message;
+    const errorId = `transaction-${name}-error`;
+    return (
+      <FormField.Root key={name} isInvalid={Boolean(message)}>
+        <FormField.Label htmlFor={`transaction-${name}`}>{label}</FormField.Label>
+        <FormField.Input
+          id={`transaction-${name}`}
+          isInvalid={Boolean(message)}
+          aria-describedby={message ? errorId : undefined}
+          {...inputProps}
+          {...register(name)}
+        />
+        <FormField.Error id={errorId} message={message} />
+      </FormField.Root>
+    );
+  };
+
+  return (
+    <Dialog.Root
+      isOpen={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          onClose();
+        }
+      }}
+    >
+      <Dialog.Content aria-label={title}>
+        <form onSubmit={onSubmit} noValidate>
+          <Dialog.Header>{title}</Dialog.Header>
+          <Dialog.Body>
+            {TEXT_FIELDS.map(renderInput)}
+
+            {SELECT_FIELDS.map(({ name, label }) => {
+              const message = errors[name]?.message;
+              const errorId = `transaction-${name}-error`;
+              return (
+                <FormField.Root key={name} isInvalid={Boolean(message)}>
+                  <FormField.Label htmlFor={`transaction-${name}`}>{label}</FormField.Label>
+                  <FormField.Select
+                    id={`transaction-${name}`}
+                    options={options[name]}
+                    isInvalid={Boolean(message)}
+                    aria-describedby={message ? errorId : undefined}
+                    {...register(name)}
+                  />
+                  <FormField.Error id={errorId} message={message} />
+                </FormField.Root>
+              );
+            })}
+
+            {renderInput(DATE_FIELD)}
+
+            <FormField.Error message={errors.root?.serverError?.message} />
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Button variant="secondary" onPress={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" isDisabled={isSubmitting}>
+              {isSubmitting ? 'Saving…' : 'Save transaction'}
+            </Button>
+          </Dialog.Footer>
+        </form>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}

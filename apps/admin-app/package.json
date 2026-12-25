@@ -12,14 +12,17 @@
     "test": "vitest run --environment jsdom --globals --passWithNoTests"
   },
   "dependencies": {
+    "@hookform/resolvers": "catalog:",
     "@repo/api-client": "workspace:*",
-    "@repo/models": "workspace:*",
+    "@repo/types": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "catalog:"
+    "react-hook-form": "catalog:",
+    "react-router": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/config": "workspace:*",
@@ -32,9 +35,9 @@
     "@vitejs/plugin-react": "catalog:",
     "eslint": "catalog:",
     "jsdom": "catalog:",
+    "msw": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }
 }
-

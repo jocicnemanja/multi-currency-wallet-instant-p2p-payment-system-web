@@ -1,11 +1,11 @@
 import { createBrowserRouter } from 'react-router';
-import { AppShell } from '../layouts/app-shell';
+import { RootLayout } from '../layouts/root-layout';
 import { RouteErrorBoundary } from './route-error-boundary';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <AppShell />,
+    element: <RootLayout />,
     errorElement: <RouteErrorBoundary />,
     children: [
       {

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
+import type { SelectOption } from '@repo/types';
 import styles from './form-field.module.css';
 
 export interface FormFieldRootProps {
@@ -14,10 +15,7 @@ export interface FormFieldInputProps extends ComponentPropsWithRef<'input'> {
   readonly isInvalid?: boolean;
 }
 
-export interface FormFieldSelectOption {
-  readonly value: string;
-  readonly label: string;
-}
+export type FormFieldSelectOption = SelectOption;
 
 export interface FormFieldSelectProps extends ComponentPropsWithRef<'select'> {
   readonly options: readonly FormFieldSelectOption[];

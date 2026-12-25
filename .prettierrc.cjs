@@ -1,1 +1,1 @@
-module.exports = require('./packages/config/prettier/index.cjs');
+module.exports = require('@repo/config/prettier');

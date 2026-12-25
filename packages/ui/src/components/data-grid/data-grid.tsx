@@ -1,17 +1,32 @@
 import type { CSSProperties, ReactElement } from 'react';
+import {
+  Cell as AriaCell,
+  Column as AriaColumn,
+  Row as AriaRow,
+  Table as AriaTable,
+  TableBody as AriaTableBody,
+  TableHeader as AriaTableHeader,
+  type SortDescriptor as AriaSortDescriptor,
+} from 'react-aria-components';
+import { DEFAULT_PAGE_SIZES } from '@repo/utils';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
-import { DataTable, type DataTableSortDescriptor } from '../data-table/data-table';
+import { DataGridPaginationBar } from './data-grid-pagination';
+import {
+  DataGridBulkActionBar,
+  DataGridEmptyView,
+  DataGridErrorView,
+  DataGridLoadingView,
+} from './data-grid-states';
 import styles from './data-grid.module.css';
 import { useGridPagination } from './hooks/use-grid-pagination';
 import { useGridSelection } from './hooks/use-grid-selection';
-import {
-  DEFAULT_PAGE_SIZES,
-  type DataGridColumn,
-  type DataGridPage,
-  type DataGridProps,
-  type DataGridSort,
-  type DataGridSortDirection,
+import type {
+  DataGridAlign,
+  DataGridColumn,
+  DataGridPage,
+  DataGridProps,
+  DataGridSort,
 } from './types';
 
 type DataGridViewState = 'loading' | 'error' | 'empty' | 'out-of-range' | 'ready';
@@ -27,6 +42,16 @@ interface ResolvedDataGridState {
   readonly viewState: DataGridViewState;
   readonly isRefetching: boolean;
   readonly hasRefetchError: boolean;
+}
+
+function getAlignClass(align: DataGridAlign | undefined): string | undefined {
+  if (align === 'right') {
+    return styles.alignRight;
+  }
+  if (align === 'center') {
+    return styles.alignCenter;
+  }
+  return styles.alignLeft;
 }
 
 /**
@@ -76,7 +101,7 @@ function resolveDataGridState<T>({
 function toSortDescriptor<TSortKey extends string>(
   sort: DataGridSort<TSortKey> | null | undefined,
   columns: readonly DataGridColumn<never, TSortKey>[],
-): DataTableSortDescriptor | undefined {
+): AriaSortDescriptor | undefined {
   if (!sort) {
     return undefined;
   }
@@ -127,13 +152,14 @@ export function DataGrid<T, TSortKey extends string = string>({
 
   const hasExplicitRowHeader = columns.some((col) => col.isRowHeader);
   const totalColumnCount = columns.length + (gridSelection.isEnabled ? 1 : 0);
+  const isReady = viewState === 'ready';
 
   const sortDescriptor = toSortDescriptor(
     sorting?.value,
     columns as readonly DataGridColumn<never, TSortKey>[],
   );
 
-  const handleSortChange = (descriptor: DataTableSortDescriptor) => {
+  const handleSortChange = (descriptor: AriaSortDescriptor) => {
     if (!sorting) {
       return;
     }
@@ -142,46 +168,51 @@ export function DataGrid<T, TSortKey extends string = string>({
     if (!column?.sortable) {
       return;
     }
-    const field = (column.sortKey ?? column.id) as TSortKey;
-    const nextDirection: DataGridSortDirection =
-      sorting.value?.field === field && sorting.value.direction === 'asc' ? 'desc' : 'asc';
-    sorting.onChange({ field, direction: nextDirection });
+    sorting.onSort((column.sortKey ?? column.id) as TSortKey);
   };
 
   return (
-    <DataTable.Root
-      className={className}
-      isLoading={viewState === 'loading'}
-      isFetching={isRefetching}
-      isError={viewState === 'error'}
-      isEmpty={viewState === 'empty' || viewState === 'out-of-range'}
+    <div
+      className={[styles.root, className].filter(Boolean).join(' ')}
+      data-status={viewState}
+      data-fetching={(isRefetching && isReady) || undefined}
     >
-      {toolbar ? <DataTable.Toolbar>{toolbar}</DataTable.Toolbar> : null}
+      {isRefetching && isReady ? (
+        <div className={styles.fetchingBadge} role="status" aria-live="polite">
+          Syncing…
+        </div>
+      ) : null}
 
-      {selection?.renderBulkActions ? (
-        <DataTable.BulkActionBar
+      {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
+
+      {isReady && selection?.renderBulkActions ? (
+        <DataGridBulkActionBar
           selectedCount={gridSelection.context.selectedCount}
           onClearSelection={gridSelection.context.clearSelection}
         >
           {selection.renderBulkActions(gridSelection.context)}
-        </DataTable.BulkActionBar>
+        </DataGridBulkActionBar>
       ) : null}
 
-      <DataTable.LoadingState
-        rows={loadingState?.rows ?? Math.min(paginationState.pageSize, 8)}
-        columns={totalColumnCount}
-        label={loadingState?.label}
-      />
+      {viewState === 'loading' ? (
+        <DataGridLoadingView
+          rows={loadingState?.rows ?? Math.min(paginationState.pageSize, 8)}
+          columns={totalColumnCount}
+          label={loadingState?.label}
+        />
+      ) : null}
 
-      <DataTable.ErrorState
-        title={errorState?.title}
-        description={errorState?.description}
-        retryLabel={errorState?.retryLabel}
-        onRetry={errorState?.onRetry}
-      />
+      {viewState === 'error' ? (
+        <DataGridErrorView
+          title={errorState?.title}
+          description={errorState?.description}
+          retryLabel={errorState?.retryLabel}
+          onRetry={errorState?.onRetry}
+        />
+      ) : null}
 
       {viewState === 'out-of-range' ? (
-        <DataTable.EmptyState
+        <DataGridEmptyView
           title="No results on this page"
           description={`Results end at page ${paginationState.totalPages}.`}
           action={
@@ -195,13 +226,15 @@ export function DataGrid<T, TSortKey extends string = string>({
             ) : undefined
           }
         />
-      ) : (
-        <DataTable.EmptyState
+      ) : null}
+
+      {viewState === 'empty' ? (
+        <DataGridEmptyView
           title={emptyState?.title}
           description={emptyState?.description}
           action={emptyState?.action}
         />
-      )}
+      ) : null}
 
       {hasRefetchError ? (
         <div className={styles.refetchError} role="alert">
@@ -214,107 +247,133 @@ export function DataGrid<T, TSortKey extends string = string>({
         </div>
       ) : null}
 
-      <DataTable.Table
-        aria-label={ariaLabel}
-        className={tableClassName}
-        sortDescriptor={sortDescriptor}
-        onSortChange={sorting ? handleSortChange : undefined}
-        selectionMode={selection?.mode}
-        selectionBehavior={selection ? 'toggle' : undefined}
-        selectedKeys={gridSelection.selectedKeys}
-        disabledKeys={gridSelection.disabledKeys}
-        onSelectionChange={selection ? gridSelection.onSelectionChange : undefined}
-        onRowAction={
-          onRowAction
-            ? (key) => {
-                const matched = rows.find((row) => getRowId(row) === String(key));
-                if (matched) {
-                  onRowAction(matched);
-                }
-              }
-            : undefined
-        }
-      >
-        <DataTable.Header>
-          {gridSelection.isEnabled ? (
-            <DataTable.Column id="__selection" className={styles.selectionColumn}>
-              {selection?.mode === 'multiple' ? (
-                <Checkbox
-                  slot="selection"
-                  aria-label={selection.selectAllLabel ?? 'Select all rows on this page'}
-                />
-              ) : (
-                <span className={styles.srOnly}>Select</span>
-              )}
-            </DataTable.Column>
-          ) : null}
-
-          {columns.map((column, index) => {
-            const colStyle: CSSProperties | undefined =
-              column.width !== undefined || column.minWidth !== undefined
-                ? { width: column.width, minWidth: column.minWidth }
-                : undefined;
-
-            return (
-              <DataTable.Column
-                key={column.id}
-                id={column.id}
-                isRowHeader={column.isRowHeader ?? (!hasExplicitRowHeader && index === 0)}
-                allowsSorting={column.sortable}
-                align={column.align}
-                style={colStyle}
-              >
-                {column.header}
-              </DataTable.Column>
-            );
-          })}
-        </DataTable.Header>
-
-        <DataTable.Body>
-          {rows.map((row) => {
-            const rowId = getRowId(row);
-            const isSelected = gridSelection.context.selectedIds.includes(rowId);
-
-            return (
-              <DataTable.Row
-                key={rowId}
-                id={rowId}
-                isSelected={isSelected}
-                className={getRowClassName?.(row)}
-              >
-                {gridSelection.isEnabled ? (
-                  <DataTable.Cell className={styles.selectionCell}>
+      {isReady ? (
+        <div className={styles.tableWrapper}>
+          <AriaTable
+            aria-label={ariaLabel}
+            className={[styles.table, tableClassName].filter(Boolean).join(' ')}
+            sortDescriptor={sortDescriptor}
+            onSortChange={sorting ? handleSortChange : undefined}
+            selectionMode={selection?.mode}
+            selectionBehavior={selection ? 'toggle' : undefined}
+            selectedKeys={gridSelection.selectedKeys}
+            disabledKeys={gridSelection.disabledKeys}
+            onSelectionChange={selection ? gridSelection.onSelectionChange : undefined}
+            onRowAction={
+              onRowAction
+                ? (key) => {
+                    const matched = rows.find((row) => getRowId(row) === String(key));
+                    if (matched) {
+                      onRowAction(matched);
+                    }
+                  }
+                : undefined
+            }
+          >
+            <AriaTableHeader className={styles.thead}>
+              {gridSelection.isEnabled ? (
+                <AriaColumn id="__selection" className={[styles.column, styles.selectionColumn].join(' ')}>
+                  {selection?.mode === 'multiple' ? (
                     <Checkbox
                       slot="selection"
-                      aria-label={selection?.getRowLabel?.(row) ?? `Select row ${rowId}`}
+                      aria-label={selection.selectAllLabel ?? 'Select all rows on this page'}
                     />
-                  </DataTable.Cell>
-                ) : null}
+                  ) : (
+                    <span className={styles.srOnly}>Select</span>
+                  )}
+                </AriaColumn>
+              ) : null}
 
-                {columns.map((column) => (
-                  <DataTable.Cell key={column.id} align={column.align}>
-                    {column.cell(row)}
-                  </DataTable.Cell>
-                ))}
-              </DataTable.Row>
-            );
-          })}
-        </DataTable.Body>
-      </DataTable.Table>
+              {columns.map((column, index) => {
+                const colStyle: CSSProperties | undefined =
+                  column.width !== undefined || column.minWidth !== undefined
+                    ? { width: column.width, minWidth: column.minWidth }
+                    : undefined;
 
-      {pagination ? (
-        <DataTable.Pagination
-          page={paginationState.pageIndex + 1}
-          totalPages={paginationState.totalPages}
-          totalCount={paginationState.totalItems}
-          startIndex={paginationState.startIndex}
-          endIndex={paginationState.endIndex}
-          hasPreviousPage={paginationState.hasPreviousPage}
-          hasNextPage={paginationState.hasNextPage}
-          onPageChange={(oneBasedNextPage) =>
-            pagination.onPageChange(Math.max(0, oneBasedNextPage - 1))
-          }
-          pageSize={paginationState.pageSize}
+                return (
+                  <AriaColumn
+                    key={column.id}
+                    id={column.id}
+                    isRowHeader={column.isRowHeader ?? (!hasExplicitRowHeader && index === 0)}
+                    allowsSorting={column.sortable}
+                    style={colStyle}
+                    className={[
+                      styles.column,
+                      column.sortable ? styles.columnSortable : undefined,
+                      getAlignClass(column.align),
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {({ sortDirection }) => (
+                      <span className={styles.columnContent}>
+                        <span>{column.header}</span>
+                        {column.sortable ? (
+                          <span
+                            className={
+                              sortDirection
+                                ? styles.sortIndicatorActive
+                                : styles.sortIndicatorInactive
+                            }
+                            aria-hidden="true"
+                          >
+                            {sortDirection === 'ascending'
+                              ? '↑'
+                              : sortDirection === 'descending'
+                                ? '↓'
+                                : '↕'}
+                          </span>
+                        ) : null}
+                      </span>
+                    )}
+                  </AriaColumn>
+                );
+              })}
+            </AriaTableHeader>
+
+            <AriaTableBody className={styles.tbody}>
+              {rows.map((row) => {
+                const rowId = getRowId(row);
+                const isSelected = gridSelection.context.selectedIds.includes(rowId);
+
+                return (
+                  <AriaRow
+                    key={rowId}
+                    id={rowId}
+                    data-selected={isSelected || undefined}
+                    className={[styles.row, getRowClassName?.(row)].filter(Boolean).join(' ')}
+                  >
+                    {gridSelection.isEnabled ? (
+                      <AriaCell className={[styles.cell, styles.selectionCell].join(' ')}>
+                        <Checkbox
+                          slot="selection"
+                          aria-label={selection?.getRowLabel?.(row) ?? `Select row ${rowId}`}
+                        />
+                      </AriaCell>
+                    ) : null}
+
+                    {columns.map((column) => (
+                      <AriaCell
+                        key={column.id}
+                        className={[styles.cell, getAlignClass(column.align)]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {column.cell(row)}
+                      </AriaCell>
+                    ))}
+                  </AriaRow>
+                );
+              })}
+            </AriaTableBody>
+          </AriaTable>
+        </div>
+      ) : null}
+
+      {isReady && pagination ? (
+        <DataGridPaginationBar
+          state={paginationState}
+          onPageChange={pagination.onPageChange}
           pageSizeOptions={
             pagination.onPageSizeChange
               ? (pagination.pageSizeOptions ?? DEFAULT_PAGE_SIZES)
@@ -325,6 +384,6 @@ export function DataGrid<T, TSortKey extends string = string>({
       ) : null}
 
       {footer ? <div className={styles.footer}>{footer}</div> : null}
-    </DataTable.Root>
+    </div>
   );
 }

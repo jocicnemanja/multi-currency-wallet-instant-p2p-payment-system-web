@@ -1,6 +1,5 @@
+import type { FieldErrorMap } from '@repo/types';
 import { AppError } from '@repo/utils';
-
-export type FieldErrorMap = Readonly<Record<string, readonly string[]>>;
 
 export interface ApiErrorOptions {
   readonly status: number;

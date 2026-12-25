@@ -64,20 +64,20 @@ function makePage(overrides: Partial<DataGridPage<SampleItem>> = {}): DataGridPa
 }
 
 describe('DataGrid', () => {
-  it('renders 0-based pagination as 1-based UI, page size changes, and 2-state sorting', async () => {
+  it('renders 0-based pagination as 1-based UI, page size changes, and sort requests', async () => {
     const user = userEvent.setup();
     const onPageChange = vi.fn();
     const onPageSizeChange = vi.fn();
-    const onSortChange = vi.fn();
+    const onSort = vi.fn();
 
-    const { container, rerender } = render(
+    const { container } = render(
       <DataGrid<SampleItem, SampleSortKey>
         aria-label="Sample items"
         data={makePage()}
         columns={columns}
         getRowId={getRowId}
         pagination={{ onPageChange, onPageSizeChange }}
-        sorting={{ value: { field: 'name', direction: 'asc' }, onChange: onSortChange }}
+        sorting={{ value: { field: 'name', direction: 'asc' }, onSort }}
         toolbar={<div>Toolbar slot</div>}
         footer={<div>Footer slot</div>}
       />,
@@ -98,27 +98,15 @@ describe('DataGrid', () => {
     await user.selectOptions(screen.getByLabelText('Rows per page'), '20');
     expect(onPageSizeChange).toHaveBeenCalledWith(20);
 
-    // 2-state toggle: active 'asc' -> 'desc'
-    await user.click(screen.getByRole('columnheader', { name: /Name/ }));
-    expect(onSortChange).toHaveBeenCalledWith({ field: 'name', direction: 'desc' });
+    const nameHeader = screen.getByRole('columnheader', { name: /Name/ });
+    expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
 
-    // Switching to another column emits its sortKey with 'asc'
+    await user.click(nameHeader);
+    expect(onSort).toHaveBeenLastCalledWith('name');
+
+    // Columns with a sortKey report the key instead of the column id.
     await user.click(screen.getByRole('columnheader', { name: /Code/ }));
-    expect(onSortChange).toHaveBeenCalledWith({ field: 'code', direction: 'asc' });
-
-    // Rerender with desc and click again -> back to asc (no 3rd null state)
-    rerender(
-      <DataGrid<SampleItem, SampleSortKey>
-        aria-label="Sample items"
-        data={makePage()}
-        columns={columns}
-        getRowId={getRowId}
-        pagination={{ onPageChange, onPageSizeChange }}
-        sorting={{ value: { field: 'name', direction: 'desc' }, onChange: onSortChange }}
-      />,
-    );
-    await user.click(screen.getByRole('columnheader', { name: /Name/ }));
-    expect(onSortChange).toHaveBeenLastCalledWith({ field: 'name', direction: 'asc' });
+    expect(onSort).toHaveBeenLastCalledWith('code');
 
     const a11y = await axe(container);
     expect(a11y.violations).toEqual([]);

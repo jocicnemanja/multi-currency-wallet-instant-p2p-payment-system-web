@@ -2,7 +2,9 @@ import {
   createContext,
   use,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -33,8 +35,24 @@ const ToastActionsContext = createContext<ToastActions | null>(null);
 
 export function ToastProvider({ children }: { readonly children: ReactNode }): ReactElement {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
 
   const dismissToast = useCallback((id: string) => {
+    const existingTimer = timersRef.current.get(id);
+    if (existingTimer !== undefined) {
+      clearTimeout(existingTimer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
@@ -44,12 +62,14 @@ export function ToastProvider({ children }: { readonly children: ReactNode }): R
       setToasts((prev) => [...prev, { ...toast, id }]);
       const timeoutMs = toast.timeoutMs ?? 4000;
       if (timeoutMs > 0) {
-        setTimeout(() => {
-          dismissToast(id);
+        const timer = setTimeout(() => {
+          timersRef.current.delete(id);
+          setToasts((prev) => prev.filter((item) => item.id !== id));
         }, timeoutMs);
+        timersRef.current.set(id, timer);
       }
     },
-    [dismissToast],
+    [],
   );
 
   const actions = useMemo<ToastActions>(

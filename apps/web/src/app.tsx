@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactElement, type ReactNode } from 'react';
 import { RouterProvider } from 'react-router';
+import styles from './app.module.css';
 import { router } from './routes/router';
 
 interface AppErrorBoundaryState {
@@ -20,7 +21,7 @@ class AppErrorBoundary extends Component<{ readonly children: ReactNode }, AppEr
   override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div role="alert" style={{ padding: '2rem' }}>
+        <div role="alert" className={styles.errorFallback}>
           <h1>Application Error</h1>
           <p>Please reload the page to continue.</p>
         </div>

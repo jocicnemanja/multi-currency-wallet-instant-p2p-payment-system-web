@@ -1,5 +1,6 @@
+import type { ApiErrorPayload } from '@repo/types';
 import { buildSearchParams, createNoopLogger, type Logger } from '@repo/utils';
-import { ApiError, type FieldErrorMap } from './api-error';
+import { ApiError } from './api-error';
 import { DEFAULT_RETRY_POLICY, type RetryPolicy } from './retry-policy';
 
 export interface RequestConfig {
@@ -21,11 +22,51 @@ export interface HttpClientConfig {
 export type RequestInterceptor = (request: Request) => Request | Promise<Request>;
 export type ResponseInterceptor = (response: Response) => Response | Promise<Response>;
 
-interface ErrorPayload {
-  readonly message?: string;
-  readonly code?: string;
-  readonly field_errors?: FieldErrorMap;
-  readonly request_id?: string;
+function createFetchRequest(
+  url: string,
+  init: Omit<RequestInit, 'signal'>,
+  signal?: AbortSignal,
+): { readonly request: Request; readonly signalFallback: AbortSignal | undefined } {
+  if (signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError');
+  }
+  if (!signal) {
+    return { request: new Request(url, init), signalFallback: undefined };
+  }
+  try {
+    return { request: new Request(url, { ...init, signal }), signalFallback: undefined };
+  } catch (error) {
+    // Bridges cross-realm AbortSignal instances (e.g. jsdom AbortSignal with Node Undici Request).
+    if (error instanceof TypeError) {
+      return { request: new Request(url, init), signalFallback: signal };
+    }
+    throw error;
+  }
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) {
+    return promise;
+  }
+  if (signal.aborted) {
+    return Promise.reject(new DOMException('The operation was aborted.', 'AbortError'));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      reject(new DOMException('The operation was aborted.', 'AbortError'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (err) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(err);
+      },
+    );
+  });
 }
 
 function isRetryableStatus(status: number): boolean {
@@ -150,18 +191,22 @@ export class HttpClient {
           }
         }
 
-        let req = new Request(url, {
-          method,
-          headers,
-          body: body !== undefined ? JSON.stringify(body) : undefined,
-          signal: config?.signal,
-        });
+        const { request: initialRequest, signalFallback } = createFetchRequest(
+          url,
+          {
+            method,
+            headers,
+            body: body !== undefined ? JSON.stringify(body) : undefined,
+          },
+          config?.signal,
+        );
+        let req = initialRequest;
 
         for (const interceptor of this.requestInterceptors) {
           req = await interceptor(req);
         }
 
-        let response = await this.fetchImpl(req);
+        let response = await raceWithAbort(this.fetchImpl(req), signalFallback);
 
         for (const interceptor of this.responseInterceptors) {
           response = await interceptor(response);
@@ -196,9 +241,9 @@ export class HttpClient {
     }
   }
 
-  private async parseErrorPayload(response: Response): Promise<ErrorPayload> {
+  private async parseErrorPayload(response: Response): Promise<ApiErrorPayload> {
     try {
-      return (await response.json()) as ErrorPayload;
+      return (await response.json()) as ApiErrorPayload;
     } catch {
       return {};
     }

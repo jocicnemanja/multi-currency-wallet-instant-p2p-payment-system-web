@@ -39,15 +39,15 @@ function DialogRoot({ isOpen, onOpenChange, children }: DialogRootProps): ReactE
   const isControlled = isOpen !== undefined;
   if (isControlled) {
     return (
-      <DialogContext.Provider value={{ isControlled: true, isOpen, onOpenChange }}>
+      <DialogContext value={{ isControlled: true, isOpen, onOpenChange }}>
         {children}
-      </DialogContext.Provider>
+      </DialogContext>
     );
   }
   return (
-    <DialogContext.Provider value={{ isControlled: false }}>
+    <DialogContext value={{ isControlled: false }}>
       <AriaDialogTrigger onOpenChange={onOpenChange}>{children}</AriaDialogTrigger>
-    </DialogContext.Provider>
+    </DialogContext>
   );
 }
 

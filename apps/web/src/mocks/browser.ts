@@ -1,4 +1,4 @@
 import { setupWorker } from 'msw/browser';
-import { financeMswHandlers } from '../features/finance/mocks';
+import { transactionHandlers } from '../features/transactions/mocks/transaction.handlers';
 
-export const worker = setupWorker(...financeMswHandlers);
+export const worker = setupWorker(...transactionHandlers);

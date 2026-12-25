@@ -23,19 +23,21 @@ export function useGridSelection<T>(
   const isControlled = config?.selectedIds !== undefined;
   const effectiveSelectedIds = isControlled ? config.selectedIds! : internalSelectedIds;
 
+  const isRowDisabled = config?.isRowDisabled;
+
   const { selectableIds, disabledKeys } = useMemo(() => {
     const selectable: string[] = [];
     const disabled = new Set<string>();
     for (const row of rows) {
       const id = getRowId(row);
-      if (config?.isRowDisabled?.(row)) {
+      if (isRowDisabled?.(row)) {
         disabled.add(id);
       } else {
         selectable.push(id);
       }
     }
     return { selectableIds: selectable, disabledKeys: disabled };
-  }, [rows, getRowId, config?.isRowDisabled]);
+  }, [rows, getRowId, isRowDisabled]);
 
   const resetToken = `${pageIndex}|${pageSize}|${config?.resetKey ?? ''}`;
   const prevResetTokenRef = useRef(resetToken);

@@ -25,7 +25,8 @@
   },
   "msw": {
     "workerDirectory": [
-      "apps\\web\\public"
+      "apps\\web\\public",
+      "apps\\admin-app\\public"
     ]
   }
 }

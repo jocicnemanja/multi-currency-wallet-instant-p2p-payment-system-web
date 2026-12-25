@@ -1,0 +1,139 @@
+import { http, HttpResponse } from 'msw';
+import { buildPageResponse, parseSortParam } from '@repo/utils';
+import { isTransactionSortField } from '../domain/transaction.rules';
+import type {
+  CreateTransactionDto,
+  TransactionDto,
+  UpdateTransactionDto,
+} from '../types/transaction.dto';
+import { TRANSACTION_FIXTURES } from './transaction.fixtures';
+
+// The /api prefix keeps these from matching Vite's /src/features/transactions/* modules.
+const COLLECTION = '*/api/transactions';
+const ITEM = '*/api/transactions/:id';
+
+let store: TransactionDto[] = [...TRANSACTION_FIXTURES];
+const idempotencyStore = new Map<string, TransactionDto>();
+
+export function resetTransactionsStore(): void {
+  store = [...TRANSACTION_FIXTURES];
+  idempotencyStore.clear();
+}
+
+function compareText(left: string, right: string): number {
+  return left.localeCompare(right, 'en', { sensitivity: 'base' });
+}
+
+function signedAmount(dto: TransactionDto): number {
+  return dto.direction === 'DEBIT' ? -dto.amount_minor : dto.amount_minor;
+}
+
+function sortDtos(items: readonly TransactionDto[], rawSort: string | null) {
+  const parsed = parseSortParam(rawSort);
+  if (!parsed || !isTransactionSortField(parsed.field)) {
+    return { items: [...items], sorted: false };
+  }
+  const field = parsed.field;
+  const multiplier = parsed.direction === 'asc' ? 1 : -1;
+  const compare = (left: TransactionDto, right: TransactionDto): number => {
+    switch (field) {
+      case 'amountMinor':
+        return signedAmount(left) - signedAmount(right);
+      case 'referenceCode':
+        return compareText(left.reference_code, right.reference_code);
+      case 'counterpartyName':
+        return compareText(left.counterparty_name ?? '', right.counterparty_name ?? '');
+      case 'description':
+        return compareText(left.description, right.description);
+      case 'category':
+        return compareText(left.category, right.category);
+      case 'status':
+        return compareText(left.status, right.status);
+      case 'occurredAt':
+        return compareText(left.occurred_at, right.occurred_at);
+    }
+  };
+  return { items: [...items].sort((a, b) => compare(a, b) * multiplier), sorted: true };
+}
+
+function matchesFilters(dto: TransactionDto, params: URLSearchParams): boolean {
+  for (const key of ['status', 'direction', 'category', 'currency'] as const) {
+    const expected = params.get(key);
+    if (expected && dto[key] !== expected) {
+      return false;
+    }
+  }
+  const search = params.get('search')?.trim().toLowerCase();
+  if (!search) {
+    return true;
+  }
+  const haystack =
+    `${dto.reference_code} ${dto.description} ${dto.counterparty_name ?? ''} ${dto.category}`.toLowerCase();
+  return haystack.includes(search);
+}
+
+function notFound(id: string) {
+  return HttpResponse.json({ message: `Transaction ${id} was not found.` }, { status: 404 });
+}
+
+export const transactionHandlers = [
+  http.get(COLLECTION, ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    const page = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0);
+    const size = Math.max(1, Number.parseInt(params.get('size') ?? '10', 10) || 10);
+    const { items, sorted } = sortDtos(
+      store.filter((dto) => matchesFilters(dto, params)),
+      params.get('sort'),
+    );
+    return HttpResponse.json(buildPageResponse({ items, page, size, sorted }));
+  }),
+
+  http.get(ITEM, ({ params }) => {
+    const id = String(params.id);
+    const found = store.find((dto) => dto.id === id);
+    return found ? HttpResponse.json(found) : notFound(id);
+  }),
+
+  http.post(COLLECTION, async ({ request }) => {
+    const idempotencyKey = request.headers.get('Idempotency-Key');
+    const replay = idempotencyKey ? idempotencyStore.get(idempotencyKey) : undefined;
+    if (replay) {
+      return HttpResponse.json(replay, { status: 201 });
+    }
+    const body = (await request.json()) as CreateTransactionDto;
+    const now = new Date().toISOString();
+    const created: TransactionDto = {
+      ...body,
+      id: `tx_${crypto.randomUUID().slice(0, 8)}`,
+      reference_code: `REF-${Date.now().toString().slice(-6)}`,
+      status: 'PENDING',
+      created_at: now,
+    };
+    store = [created, ...store];
+    if (idempotencyKey) {
+      idempotencyStore.set(idempotencyKey, created);
+    }
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.patch(ITEM, async ({ params, request }) => {
+    const id = String(params.id);
+    const existing = store.find((dto) => dto.id === id);
+    if (!existing) {
+      return notFound(id);
+    }
+    const body = (await request.json()) as UpdateTransactionDto;
+    const updated: TransactionDto = { ...existing, ...body };
+    store = store.map((dto) => (dto.id === id ? updated : dto));
+    return HttpResponse.json(updated);
+  }),
+
+  http.delete(ITEM, ({ params }) => {
+    const id = String(params.id);
+    if (!store.some((dto) => dto.id === id)) {
+      return notFound(id);
+    }
+    store = store.filter((dto) => dto.id !== id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+];

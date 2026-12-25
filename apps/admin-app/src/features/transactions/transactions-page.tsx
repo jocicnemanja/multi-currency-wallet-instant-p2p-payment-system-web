@@ -1,128 +1,111 @@
-import { Button, DataGrid } from '@repo/ui';
-import { formatCurrency } from '@repo/utils';
-import { useMemo } from 'react';
-import { useTransactionsQuery } from './api/transaction-queries';
-import { TRANSACTION_COLUMNS } from './components/transaction-columns';
-import { TransactionFiltersBar } from './components/transaction-filters-bar';
-import { summarizeTransactionsByCurrency } from './domain/transaction-rules';
-import { useTransactionTableParams } from './hooks/use-transaction-table-params';
+import { useMemo, type ReactElement } from 'react';
+import { Button, ConfirmDialog, DataGrid, PageHeader } from '@repo/ui';
+import { createTransactionColumns } from './components/transaction-columns';
+import { TransactionDetailsDrawer } from './components/transaction-details-drawer';
+import { TransactionFilters } from './components/transaction-filters';
+import { TransactionFormModal } from './components/transaction-form-modal';
+import { TransactionSummary } from './components/transaction-summary';
+import { useTransactionsPage } from './hooks/use-transactions-page';
 import styles from './transactions-page.module.css';
+import type { TransactionFormatOptions } from './types/transaction.types';
 
-export function TransactionsPage() {
-  const {
-    params,
-    setPage,
-    setSize,
-    toggleSort,
-    setSearch,
-    setFilter,
-    resetAll,
-    hasActiveFilters,
-    queryString,
-  } = useTransactionTableParams();
-
-  const transactionsQuery = useTransactionsQuery(params);
-
-  const transactions = transactionsQuery.data?.content;
-  const currencySummaries = useMemo(
-    () => summarizeTransactionsByCurrency(transactions ?? []),
-    [transactions],
+export function TransactionsPage(formatOptions: TransactionFormatOptions): ReactElement {
+  const { summaries, filters, grid, details, deleteConfirm, editor } =
+    useTransactionsPage(formatOptions);
+  const { pendingStatusId, onInspect, onAdvanceStatus } = grid;
+  const columns = useMemo(
+    () => createTransactionColumns({ pendingStatusId, onInspect, onAdvanceStatus }),
+    [pendingStatusId, onInspect, onAdvanceStatus],
   );
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>
-            TanStack Query v5 · React Aria Table · PageResponse&lt;Transaction&gt; · ISO 4217
-          </p>
-          <h1 className={styles.title}>Transactions</h1>
-          <p className={styles.subtitle}>
-            URL-synchronized financial ledger built with React Aria compound table primitives and
-            per-currency minor-unit totals.
-          </p>
-        </div>
-
-        <div className={styles.urlPreview} aria-label="Current URL query parameters">
-          <span className={styles.urlPreviewLabel}>URL state</span>
-          <code className={styles.urlPreviewCode}>
-            {queryString ? `?${queryString}` : '(defaults)'}
-          </code>
-        </div>
-      </header>
-
-      {currencySummaries.length > 0 ? (
-        <section className={styles.summaryGrid} aria-label="Page totals by currency">
-          {currencySummaries.map((item) => (
-            <div key={item.currency} className={styles.summaryCard}>
-              <div className={styles.summaryCardHeader}>
-                <span className={styles.summaryCurrency}>{item.currency}</span>
-                <span className={styles.summaryHint}>Current page</span>
-              </div>
-              <div className={styles.summaryMetrics}>
-                <div>
-                  <span className={styles.metricLabel}>Inflow</span>
-                  <span className={styles.amountCredit}>{formatCurrency(item.inflow)}</span>
-                </div>
-                <div>
-                  <span className={styles.metricLabel}>Outflow</span>
-                  <span className={styles.amountDebit}>{formatCurrency(item.outflow)}</span>
-                </div>
-                <div>
-                  <span className={styles.metricLabel}>Net</span>
-                  <span className={styles.metricNet}>{formatCurrency(item.net)}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      <TransactionFiltersBar
-        search={params.search}
-        filters={params.filters}
-        hasActiveFilters={hasActiveFilters}
-        onSearchChange={setSearch}
-        onStatusChange={(status) => setFilter('status', status)}
-        onDirectionChange={(direction) => setFilter('direction', direction)}
-        onCategoryChange={(category) => setFilter('category', category)}
-        onCurrencyChange={(currency) => setFilter('currency', currency)}
-        onReset={resetAll}
+    <div className={styles.page}>
+      <PageHeader
+        title="Transactions"
+        actions={
+          <Button variant="primary" onPress={editor.openCreate}>
+            Add transaction
+          </Button>
+        }
       />
+
+      <TransactionSummary summaries={summaries} />
+      <TransactionFilters {...filters} />
 
       <DataGrid
-        aria-label="Transactions ledger"
-        data={transactionsQuery.data}
-        columns={TRANSACTION_COLUMNS}
-        getRowId={(transaction) => transaction.id}
-        pagination={{
-          onPageChange: setPage,
-          onPageSizeChange: setSize,
-        }}
-        sorting={{
-          value: params.sort,
-          onChange: (next) => toggleSort(next.field),
-        }}
-        isLoading={transactionsQuery.isLoading}
-        isFetching={transactionsQuery.isFetching}
-        isError={transactionsQuery.isError}
-        errorState={{
-          title: 'Failed to load transactions',
-          description: transactionsQuery.error?.message,
-          onRetry: () => {
-            void transactionsQuery.refetch();
-          },
-        }}
-        emptyState={{
-          title: 'No matching transactions',
-          description: 'Try adjusting or resetting your search and filters.',
-          action: hasActiveFilters ? (
-            <Button variant="secondary" onPress={resetAll}>
-              Reset filters
+        aria-label="Transactions"
+        data={grid.data}
+        columns={columns}
+        getRowId={(row) => row.id}
+        pagination={{ onPageChange: grid.onPageChange, onPageSizeChange: grid.onPageSizeChange }}
+        sorting={{ value: grid.sort, onSort: grid.onSort }}
+        selection={{
+          mode: 'multiple',
+          resetKey: grid.selectionResetKey,
+          selectAllLabel: 'Select all transactions on this page',
+          getRowLabel: (row) => `Select ${row.referenceCode}`,
+          renderBulkActions: ({ selectedIds, selectedCount, clearSelection }) => (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                grid.onExportSelected(selectedIds);
+                clearSelection();
+              }}
+            >
+              Export CSV ({selectedCount})
             </Button>
-          ) : undefined,
+          ),
         }}
+        isLoading={grid.isLoading}
+        isFetching={grid.isFetching}
+        isError={grid.isError}
+        errorState={{
+          title: 'Could not load transactions',
+          description: grid.errorMessage,
+          onRetry: grid.onRetry,
+        }}
+        emptyState={
+          filters.hasActiveFilters
+            ? {
+                title: 'No matching transactions',
+                description: 'Try adjusting or resetting your search and filters.',
+              }
+            : {
+                title: 'No transactions yet',
+                description: 'Add your first transaction to get started.',
+              }
+        }
       />
-    </main>
+
+      <TransactionDetailsDrawer {...details} />
+
+      <TransactionFormModal
+        isOpen={editor.isOpen}
+        title={editor.title}
+        options={editor.options}
+        register={editor.register}
+        errors={editor.errors}
+        isSubmitting={editor.isSubmitting}
+        onSubmit={editor.submit}
+        onClose={editor.requestClose}
+      />
+
+      <ConfirmDialog
+        {...editor.discardConfirm}
+        title="Discard changes?"
+        description="Your unsaved changes will be lost."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        variant="danger"
+      />
+
+      <ConfirmDialog
+        {...deleteConfirm}
+        title="Delete transaction?"
+        description="This action cannot be undone."
+        confirmLabel="Delete"
+        variant="danger"
+      />
+    </div>
   );
 }

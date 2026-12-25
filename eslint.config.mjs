@@ -1,6 +1,6 @@
-import { baseConfig, reactAriaRestriction } from './packages/config/eslint/base.mjs';
-import { boundariesConfig } from './packages/config/eslint/boundaries.mjs';
-import { reactConfig } from './packages/config/eslint/react.mjs';
+import { baseConfig, pureComponentsConfig, reactAriaRestriction } from '@repo/config/eslint/base';
+import { boundariesConfig } from '@repo/config/eslint/boundaries';
+import { reactConfig } from '@repo/config/eslint/react';
 
 export default [
   {
@@ -10,10 +10,13 @@ export default [
       '**/.turbo/**',
       '**/coverage/**',
       '**/public/mockServiceWorker.js',
+      '**/.github/modernize/**',
+      '**/*.cjs',
     ],
   },
   ...baseConfig,
   boundariesConfig,
   reactAriaRestriction,
+  pureComponentsConfig,
   reactConfig,
 ];
