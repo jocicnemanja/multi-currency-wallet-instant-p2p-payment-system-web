@@ -96,6 +96,7 @@ export function TransactionsView(formatOptions: TransactionFormatOptions): React
         isOpen={editor.isOpen}
         title={editor.title}
         options={editor.options}
+        control={editor.control}
         register={editor.register}
         errors={editor.errors}
         isSubmitting={editor.isSubmitting}

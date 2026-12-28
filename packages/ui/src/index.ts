@@ -78,6 +78,7 @@ export {
 } from './components/form-field/form-field';
 export { PageHeader, type PageHeaderProps } from './components/page-header/page-header';
 export { SearchInput, type SearchInputProps } from './components/search-input/search-input';
+export { Select, type SelectProps } from './components/select/select';
 export {
   ToastProvider,
   ToastRegion,

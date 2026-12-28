@@ -51,6 +51,10 @@
   flex: 1 1 15rem;
 }
 
+.filterSelect {
+  width: 11rem;
+}
+
 .primaryCell {
   display: flex;
   flex-direction: column;
@@ -58,7 +62,7 @@
 }
 
 .refCode {
-  font-family: var(--primitive-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--primitive-text-sm);
   font-weight: 600;
   color: var(--color-text-primary);

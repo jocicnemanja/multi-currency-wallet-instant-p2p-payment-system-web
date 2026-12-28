@@ -17,6 +17,20 @@ describe('HttpClient (idempotency-safe transport)', () => {
     expect(sentRequest.headers.get('X-Request-Id')).toBeTruthy();
   });
 
+  it('calls the default fetch with the global receiver browsers require', async () => {
+    const receivers: unknown[] = [];
+    vi.stubGlobal('fetch', async function (this: unknown) {
+      receivers.push(this);
+      return new Response(JSON.stringify({ ok: true }));
+    });
+    try {
+      await new HttpClient({ baseUrl: 'https://api.example.com' }).get('/health');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(receivers[0] === globalThis).toBe(true);
+  });
+
   it('retries safe GET 5xx/429 responses (honoring Retry-After) and never retries 400 validation errors', async () => {
     const retryPolicy = createRetryPolicy({
       maxRetries: 2,

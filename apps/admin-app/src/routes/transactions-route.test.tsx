@@ -64,8 +64,12 @@ describe('transactions route', () => {
   it('hydrates filters from the URL and writes changes back', async () => {
     const user = renderPage('?currency=JPY&size=5');
     expect(await screen.findByText('NTT Communications')).toBeInTheDocument();
-    expect(screen.getByLabelText('Currency')).toHaveValue('JPY');
-    expect(screen.getByLabelText('Rows per page')).toHaveValue('5');
+    expect(screen.getByRole('button', { name: /Currency/ })).toHaveTextContent('JPY');
+    expect(screen.getByRole('button', { name: /Rows per page/ })).toHaveTextContent('5');
+
+    await user.click(screen.getByRole('button', { name: /Currency/ }));
+    await user.click(screen.getByRole('option', { name: 'EUR' }));
+    await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('currency=EUR'));
 
     await user.click(screen.getByRole('button', { name: 'Reset filters' }));
     expect(await screen.findByText(FIRST.counterparty_name!)).toBeInTheDocument();
@@ -96,6 +100,9 @@ describe('transactions route', () => {
 
     await user.type(within(dialog).getByLabelText('Description'), 'Office chairs');
     await user.type(within(dialog).getByLabelText('Amount'), '249.99');
+    await user.click(within(dialog).getByRole('button', { name: /Currency/ }));
+    await user.click(screen.getByRole('option', { name: 'GBP' }));
+    expect(within(dialog).getByRole('button', { name: /Currency/ })).toHaveTextContent('GBP');
     await user.click(within(dialog).getByRole('button', { name: 'Save transaction' }));
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument());

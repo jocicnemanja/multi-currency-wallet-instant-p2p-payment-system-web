@@ -101,6 +101,7 @@ export function useTransactionEditor() {
     isOpen: state.mode !== 'closed',
     title: state.mode === 'edit' ? 'Edit transaction' : 'Add transaction',
     options: TRANSACTION_EDITOR_OPTIONS,
+    control: form.control,
     register: form.register,
     errors,
     isSubmitting,

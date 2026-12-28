@@ -95,7 +95,8 @@ describe('DataGrid', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(onPageChange).toHaveBeenCalledWith(2);
 
-    await user.selectOptions(screen.getByLabelText('Rows per page'), '20');
+    await user.click(screen.getByRole('button', { name: /Rows per page/ }));
+    await user.click(screen.getByRole('option', { name: '20' }));
     expect(onPageSizeChange).toHaveBeenCalledWith(20);
 
     const nameHeader = screen.getByRole('columnheader', { name: /Name/ });

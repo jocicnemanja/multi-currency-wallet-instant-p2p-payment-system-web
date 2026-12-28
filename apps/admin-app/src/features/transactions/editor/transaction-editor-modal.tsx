@@ -1,5 +1,10 @@
 import type { FormEventHandler, ReactElement } from 'react';
-import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import {
+  Controller,
+  type Control,
+  type FieldErrors,
+  type UseFormRegister,
+} from 'react-hook-form';
 import { Button, Dialog, FormField } from '@repo/ui';
 import type { TransactionEditorOptions } from './transaction-editor-mapper';
 import type { TransactionEditorValues } from './transaction-editor-schema';
@@ -22,6 +27,7 @@ export interface TransactionEditorModalProps {
   readonly isOpen: boolean;
   readonly title: string;
   readonly options: TransactionEditorOptions;
+  readonly control: Control<TransactionEditorValues>;
   readonly register: UseFormRegister<TransactionEditorValues>;
   readonly errors: FieldErrors<TransactionEditorValues>;
   readonly isSubmitting: boolean;
@@ -33,6 +39,7 @@ export function TransactionEditorModal({
   isOpen,
   title,
   options,
+  control,
   register,
   errors,
   isSubmitting,
@@ -82,12 +89,21 @@ export function TransactionEditorModal({
               return (
                 <FormField.Root key={name} isInvalid={Boolean(message)}>
                   <FormField.Label htmlFor={`transaction-${name}`}>{label}</FormField.Label>
-                  <FormField.Select
-                    id={`transaction-${name}`}
-                    options={options[name]}
-                    isInvalid={Boolean(message)}
-                    aria-describedby={message ? errorId : undefined}
-                    {...register(name)}
+                  <Controller
+                    control={control}
+                    name={name}
+                    render={({ field }) => (
+                      <FormField.Select
+                        ref={field.ref}
+                        id={`transaction-${name}`}
+                        options={options[name]}
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        isInvalid={Boolean(message)}
+                        aria-describedby={message ? errorId : undefined}
+                      />
+                    )}
                   />
                   <FormField.Error id={errorId} message={message} />
                 </FormField.Root>

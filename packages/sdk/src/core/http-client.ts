@@ -118,7 +118,8 @@ export class HttpClient {
     this.getAuthToken = config.getAuthToken;
     this.retryPolicy = config.retryPolicy ?? DEFAULT_RETRY_POLICY;
     this.logger = config.logger ?? createNoopLogger();
-    this.fetchImpl = config.fetchImpl ?? fetch;
+    // Browsers reject `fetch` called as a method of another object ("Illegal invocation").
+    this.fetchImpl = config.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   }
 
   addRequestInterceptor(interceptor: RequestInterceptor): () => void {

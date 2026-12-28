@@ -45,9 +45,10 @@ export function TransactionFilterBar({
           <FormField.Label htmlFor={`transaction-${key}-filter`}>{label}</FormField.Label>
           <FormField.Select
             id={`transaction-${key}-filter`}
+            className={styles.filterSelect}
             options={options[key]}
             value={values[key]}
-            onChange={(event) => onFilterChange(key, event.target.value)}
+            onChange={(value) => onFilterChange(key, value)}
           />
         </FormField.Root>
       ))}

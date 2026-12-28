@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Button } from '../button/button';
+import { Select } from '../select/select';
 import styles from './data-grid.module.css';
 import type { GridPaginationState } from './hooks/use-grid-pagination';
 
@@ -27,21 +28,19 @@ export function DataGridPaginationBar({
       </span>
       <div className={styles.paginationControls}>
         {pageSizeOptions && onPageSizeChange ? (
-          <label className={styles.pageSizeLabel}>
-            <span>Rows</span>
-            <select
+          <div className={styles.pageSizeLabel}>
+            <span aria-hidden="true">Rows</span>
+            <Select
               aria-label="Rows per page"
               className={styles.pageSizeSelect}
-              value={state.pageSize}
-              onChange={(event) => onPageSizeChange(Number(event.target.value))}
-            >
-              {pageSizeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={pageSizeOptions.map((option) => ({
+                value: String(option),
+                label: String(option),
+              }))}
+              value={String(state.pageSize)}
+              onChange={(value) => onPageSizeChange(Number(value))}
+            />
+          </div>
         ) : null}
         <Button
           variant="secondary"
