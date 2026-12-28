@@ -1,4 +1,4 @@
-# ADR 0001: Vertical Capability-Slice Feature Structure & Naming Conventions
+# ADR 0002: Vertical Capability-Slice Feature Structure & Naming Conventions
 
 - **Status:** Accepted
 - **Date:** 2026-12-28
@@ -129,6 +129,11 @@ These rules are enforced in `packages/config/eslint/base.mjs` and `packages/conf
 2. **Pure `model/` layer:** Files in `model/` cannot import `react`, `react-dom`, `@repo/ui`, runtime `@repo/sdk` values, `@tanstack/react-query`, or any sibling folder (`api/`, `list/`, `detail/`, `editor/`, `testing/`).
 3. **Capability-slice isolation:** `list/`, `detail/`, and `editor/` cannot import from each other. Each owns its own tailored view-model (`TransactionRowView` vs. `TransactionDetailView`) and colocated CSS Module. Shared coordination happens via callbacks/props in `<features>-view.tsx`.
 4. **Pure presentational `.tsx` components:** `.tsx` files inside capability slices receive formatted data and callbacks via props; they cannot import `@tanstack/react-query`, runtime `@repo/sdk` functions/hooks, `api/*`, or `model/*-policy*`, and cannot call `window.confirm`.
+5. **Downward-only `api/` layer:** Files in `api/` cannot import `list/`, `detail/`, or `editor/`.
+6. **No imports back to the feature root:** `model/`, `api/`, and the capability slices cannot import `<features>-view.tsx` or the feature's `index.ts`.
+7. **Feature isolation:** A feature may import only its own files and `@repo/*` packages, never another feature or the surrounding app code (`providers/`, `routes/`, `config/`).
+
+Rules 2–7 also apply to dynamic `import()`.
 
 ### 3. Standardized Naming Rules
 

@@ -44,7 +44,35 @@ const PURE_MODEL_MESSAGE =
 const SLICE_ISOLATION_MESSAGE =
   'Capability slices (list, detail, editor) must remain independent. Compose them in <feature>-view.tsx.';
 
+const API_LAYER_MESSAGE =
+  'The api/ layer depends only on model/ and @repo/* packages, never on capability slices or the feature view.';
+
+const FEATURE_ROOT_MESSAGE =
+  'Dependencies inside a feature point downward. Do not import the feature view or index.ts from its layers.';
+
 const CAPABILITY_SLICES = ['list', 'detail', 'editor'];
+
+// Matches the feature's own root files: '..', '../index' and '../<features>-view'.
+const FEATURE_ROOT_PATTERN = {
+  regex: String.raw`^(?:\.\./)*\.\.(?:/|/index(?:\.\w+)?|/[^/]+-view(?:\.\w+)*)?$`,
+  message: FEATURE_ROOT_MESSAGE,
+};
+
+// no-restricted-imports only sees static imports, so import() needs its own rule.
+// The slash is written as \u002F because esquery does not accept one inside a regex.
+function restrictDynamicImports(folders, message, extraSources = []) {
+  const sources = [
+    String.raw`(?:^|\u002F)(?:${folders.join('|')})\u002F`,
+    String.raw`^(?:\.\.\u002F)*\.\.(?:\u002F|\u002Findex(?:\.\w+)?|\u002F[^\u002F]+-view(?:\.\w+)*)?$`,
+    ...extraSources,
+  ];
+  return {
+    'no-restricted-syntax': [
+      'error',
+      { selector: `ImportExpression[source.value=/${sources.join('|')}/]`, message },
+    ],
+  };
+}
 
 function siblingPatterns(slice) {
   return CAPABILITY_SLICES.filter((other) => other !== slice).flatMap((other) => [
@@ -125,9 +153,34 @@ export const pureModelConfig = {
             ],
             message: PURE_MODEL_MESSAGE,
           },
+          FEATURE_ROOT_PATTERN,
         ],
       },
     ],
+    ...restrictDynamicImports(['api', 'testing', ...CAPABILITY_SLICES], PURE_MODEL_MESSAGE, [
+      '^(?:react|react-dom|@repo\\u002F(?:ui|sdk)|@tanstack\\u002Freact-query)$',
+    ]),
+  },
+};
+
+export const apiLayerConfig = {
+  files: ['apps/*/src/features/*/api/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [REACT_ARIA_PATH],
+        patterns: [
+          PACKAGE_INTERNALS_PATTERN,
+          {
+            group: CAPABILITY_SLICES.map((slice) => `**/${slice}/**`),
+            message: API_LAYER_MESSAGE,
+          },
+          FEATURE_ROOT_PATTERN,
+        ],
+      },
+    ],
+    ...restrictDynamicImports(CAPABILITY_SLICES, API_LAYER_MESSAGE),
   },
 };
 
@@ -136,10 +189,17 @@ export const capabilitySliceConfigs = CAPABILITY_SLICES.flatMap((slice) => {
     group: siblingPatterns(slice),
     message: SLICE_ISOLATION_MESSAGE,
   };
+  const otherSlices = CAPABILITY_SLICES.filter((other) => other !== slice);
   return [
     {
       files: [`apps/*/src/features/*/${slice}/**/*.tsx`],
-      rules: createPureComponentRules([siblings]),
+      rules: {
+        ...createPureComponentRules([siblings, FEATURE_ROOT_PATTERN]),
+        ...restrictDynamicImports(['api', ...otherSlices], PURE_COMPONENT_MESSAGE, [
+          '^(?:@repo\\u002Fsdk|@tanstack\\u002Freact-query)$',
+          String.raw`(?:^|\u002F)model\u002F[^\u002F]*-policy`,
+        ]),
+      },
     },
     {
       files: [`apps/*/src/features/*/${slice}/**/*.ts`],
@@ -148,9 +208,10 @@ export const capabilitySliceConfigs = CAPABILITY_SLICES.flatMap((slice) => {
           'error',
           {
             paths: [REACT_ARIA_PATH],
-            patterns: [PACKAGE_INTERNALS_PATTERN, siblings],
+            patterns: [PACKAGE_INTERNALS_PATTERN, siblings, FEATURE_ROOT_PATTERN],
           },
         ],
+        ...restrictDynamicImports(otherSlices, SLICE_ISOLATION_MESSAGE),
       },
     },
   ];

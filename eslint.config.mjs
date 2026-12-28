@@ -1,4 +1,5 @@
 import {
+  apiLayerConfig,
   baseConfig,
   capabilitySliceConfigs,
   pureComponentsConfig,
@@ -25,6 +26,7 @@ export default [
   reactAriaRestriction,
   pureComponentsConfig,
   pureModelConfig,
+  apiLayerConfig,
   ...capabilitySliceConfigs,
   reactConfig,
 ];

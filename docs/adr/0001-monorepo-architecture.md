@@ -66,7 +66,7 @@ multi-currency-wallet-instant-p2p-payment-system-web/
                    deps)
 ```
 
-Architectural rules enforced on every `pnpm lint` run:
+Architectural rules. Rules 1–4 are enforced on every `pnpm lint` run; rule 5 is checked in code review:
 1. **Zero cross-app coupling:** `apps/web` and `apps/admin-app` cannot import from each other.
 2. **Leaf purity:** `@repo/money`, `@repo/platform`, and `@repo/ui` cannot import other internal packages; `@repo/sdk` depends only on `@repo/platform`.
 3. **Declared exports only:** Deep imports into `@repo/*/src/**` or `packages/*/src/**` are blocked.

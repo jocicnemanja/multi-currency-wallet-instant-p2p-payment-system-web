@@ -12,6 +12,9 @@
     "./tsconfig/library.json": "./tsconfig/library.json",
     "./tsconfig/react-app.json": "./tsconfig/react-app.json"
   },
+  "scripts": {
+    "lint": "eslint ."
+  },
   "dependencies": {
     "@eslint/js": "catalog:",
     "eslint": "catalog:",

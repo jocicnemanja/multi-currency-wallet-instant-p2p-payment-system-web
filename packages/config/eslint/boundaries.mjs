@@ -1,4 +1,5 @@
 import { relative, resolve } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import boundaries from 'eslint-plugin-boundaries';
 
