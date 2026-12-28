@@ -79,7 +79,8 @@ src/features/<features>/                    # Plural feature directory (e.g., tr
 │   ├── use-<entity>-list.ts                # URL table state, list query, row actions, CSV export
 │   ├── <entity>-list-presenter.ts          # Row & summary view-models, table defaults, filter options
 │   ├── <entity>-list-presenter.test.ts
-│   ├── <entity>-csv.ts                     # CSV serializer (+ colocated .test.ts)
+│   ├── <entity>-csv.ts                     # CSV serializer
+│   ├── <entity>-csv.test.ts
 │   ├── <entity>-kpi-strip.tsx              # Pure presentational KPI cards
 │   ├── <entity>-filter-bar.tsx             # Pure presentational search & filter toolbar
 │   ├── <entity>-table-columns.tsx          # DataGrid column definitions
@@ -92,8 +93,10 @@ src/features/<features>/                    # Plural feature directory (e.g., tr
 │
 ├── editor/                                 # Capability: Create & edit workflow
 │   ├── use-<entity>-editor.ts              # Modal state, RHF + Zod, idempotency key, discard guard
-│   ├── <entity>-editor-schema.ts           # Zod schema & inferred form values (+ colocated .test.ts)
-│   ├── <entity>-editor-mapper.ts           # Domain <-> form values & wire field-error translation
+│   ├── <entity>-editor-schema.ts           # Zod schema & inferred form values
+│   ├── <entity>-editor-schema.test.ts
+│   ├── <entity>-editor-mapper.ts           # Domain <-> form values, select options & wire field-error translation
+│   ├── <entity>-editor-mapper.test.ts
 │   └── <entity>-editor-modal.tsx           # Pure presentational dialog form
 │
 ├── testing/                                # MSW fixtures & request handlers
