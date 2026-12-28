@@ -1,3 +1,4 @@
+import '@repo/ui/styles/fonts.css';
 import '@repo/ui/styles/tokens.css';
 import '@repo/ui/styles/reset.css';
 import { StrictMode } from 'react';
