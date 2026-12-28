@@ -62,6 +62,7 @@
 }
 
 .refCode {
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
   font-size: var(--primitive-text-sm);
   font-weight: 600;
