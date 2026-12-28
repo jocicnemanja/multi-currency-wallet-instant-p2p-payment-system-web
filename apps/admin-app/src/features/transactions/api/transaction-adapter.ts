@@ -1,11 +1,7 @@
-import type { DtoMapper, TableQueryParams } from '@repo/types';
-import {
-  AppError,
-  assertSupportedCurrency,
-  createMoney,
-  formatSortParam,
-  isSupportedCurrency,
-} from '@repo/utils';
+import { createMoney, isSupportedCurrency, type CurrencyCode } from '@repo/money';
+import { AppError } from '@repo/platform';
+import { formatSortParam, type DtoMapper } from '@repo/sdk';
+import type { TableQueryParams } from '@repo/ui';
 import type {
   CreateTransactionInput,
   Transaction,
@@ -39,6 +35,16 @@ function parseEnum<T extends string>(
   });
 }
 
+function parseCurrency(value: string): CurrencyCode {
+  if (isSupportedCurrency(value)) {
+    return value;
+  }
+  throw new AppError(`Unsupported currency code received from API: "${value}"`, {
+    code: 'VALIDATION_ERROR',
+    context: { field: 'currency', value },
+  });
+}
+
 export const transactionAdapter: DtoMapper<
   TransactionDto,
   Transaction,
@@ -53,7 +59,7 @@ export const transactionAdapter: DtoMapper<
       referenceCode: dto.reference_code,
       description: dto.description,
       counterpartyName: dto.counterparty_name,
-      amount: createMoney(dto.amount_minor, assertSupportedCurrency(dto.currency)),
+      amount: createMoney(dto.amount_minor, parseCurrency(dto.currency)),
       status: parseEnum(dto.status, isTransactionStatus, 'status'),
       direction: parseEnum(dto.direction, isTransactionDirection, 'direction'),
       category: parseEnum(dto.category, isTransactionCategory, 'category'),

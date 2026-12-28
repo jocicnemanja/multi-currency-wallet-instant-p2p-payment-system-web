@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useApiClient } from '@repo/api-client';
+import { useApiClient } from '@repo/sdk';
 import type {
   CreateTransactionInput,
   TransactionStatus,

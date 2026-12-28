@@ -1,67 +1,65 @@
 # multi-currency-wallet-instant-p2p-payment-system-web
 
-A React 19 + TypeScript monorepo with a customer wallet app and a back-office admin app.
+A React 19 + TypeScript enterprise fintech monorepo with a customer wallet app, a back-office admin app, and cohesive entity-agnostic capability packages.
 
-## Why a Monorepo?
+## Why This Monorepo Architecture?
 
-Customer wallets (`@repo/web`) and back-office operations (`@repo/admin-app`) require **separate builds, privilege boundaries, and deployments**, yet must never drift on **financial arithmetic, wire pagination/error semantics, or accessible UI primitives**:
+Customer wallets (`@repo/web`) and back-office operations (`@repo/admin-app`) require **separate builds, privilege boundaries, and deployments**, yet must never drift on **financial arithmetic, idempotent HTTP transport, PII-safe logging, or accessible UI primitives**:
 
-- **Independent security & deployment surfaces:** Customer and admin apps ship as isolated Vite bundles so privileged back-office routes and operational controls never leak into the public client bundle.
-- **Zero-drift money & transport primitives:** Integer minor-unit `Money` math, ISO 4217 currency exponents, `PageResponse<T>` contracts, `HttpClient` retry/error handling, and `DataGrid` / dialog primitives live once in `@repo/*` packages and are shared directly from TypeScript source (`workspace:*`).
-- **Generic packages, isolated business workflows:** Shared packages stay strictly entity-agnostic while domain features live per app (`apps/*/src/features/*`), preventing customer UX and admin workflows (approvals, status transitions, reconciliation) from coupling to each other.
-- **Atomic verification & enforced boundaries:** A single `pnpm` `catalog:`, Turborepo task pipeline, and `@repo/config` ESLint boundary graph typecheck, lint, and test cross-package changes across both apps in one pass.
+- **Independent security & deployment surfaces:** Customer and admin apps ship as isolated Vite bundles so privileged back-office routes and operational controls never leak into public client assets.
+- **Cohesive entity-agnostic packages:** Instead of generic `types/` and `utils/` buckets, types live alongside their runtime invariants and tests (`@repo/money`, `@repo/platform`, `@repo/sdk`, `@repo/ui`).
+- **Isolated business features:** Shared packages stay 100% entity-agnostic. Every business domain (`transactions`, future `payouts`, `wallets`, `settlements`) lives inside `apps/*/src/features/<features>/` so customer UX and back-office workflows evolve independently.
+- **Atomic verification & enforced boundaries:** A single `pnpm` `catalog:`, Turborepo task pipeline, and `@repo/config` ESLint boundary graph typecheck, lint, and test cross-package changes across all apps and packages in one pass.
 
-See [ADR 0002: Monorepo Architecture](./docs/adr/0002-monorepo-architecture.md) and [ADR 0001: Vertical Capability-Slice Feature Structure](./docs/adr/0001-vertical-capability-slice-feature-structure.md) for full architectural decisions.
+See [ADR 0001: Monorepo Architecture](./docs/adr/0001-monorepo-architecture.md) and [ADR 0002: Vertical Capability-Slice Feature Structure](./docs/adr/0002-vertical-capability-slice-feature-structure.md) for full architectural decisions.
 
-## Packages
+## Packages & Apps
 
-| Package            | Path                  | Responsibility                                                                                                      |
-| ------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `@repo/web`        | `apps/web`            | Customer wallet app                                                                                                 |
-| `@repo/admin-app`  | `apps/admin-app`      | Admin app: transaction CRUD plus status transitions                                                                 |
-| `@repo/types`      | `packages/types`      | Shared generic contracts with no runtime code: `PageResponse<T>`, `SortState`, `DtoMapper`, `Money`, `SelectOption` |
-| `@repo/utils`      | `packages/utils`      | Framework-agnostic helpers: money, date, pagination, URL table params, file download, errors, logging               |
-| `@repo/api-client` | `packages/api-client` | `HttpClient`, `ApiError`, retry policy, `ApiClientProvider`                                                         |
-| `@repo/ui`         | `packages/ui`         | Design tokens, accessible components (`DataGrid`, `Dialog`, `AppShell`, …), UI hooks                                |
-| `@repo/config`     | `packages/config`     | Shared ESLint, Prettier, and `tsconfig` presets                                                                     |
+| Package           | Path                | Responsibility                                                                                                                            |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `@repo/web`       | `apps/web`          | Customer wallet SPA                                                                                                                       |
+| `@repo/admin-app` | `apps/admin-app`    | Back-office admin SPA: transaction CRUD, guarded status transitions, bulk CSV export                                                      |
+| `@repo/money`     | `packages/money`    | Zero-dependency financial kernel: integer minor-unit `Money`, ISO 4217 exponents (`0`, `2`, `3`), allocation, rate math, FX conversion    |
+| `@repo/platform`  | `packages/platform` | Runtime infrastructure: `AppError`, allowlist-redacting `Logger` (PII/PCI safe), dates, typed `parseAppEnv`, URL params, file downloads   |
+| `@repo/sdk`       | `packages/sdk`      | Entity-agnostic fintech transport SDK: idempotency-safe `HttpClient`, `ApiError`, `RetryPolicy`, `PageResponse<T>`, `ApiClientProvider`   |
+| `@repo/ui`        | `packages/ui`       | Zero-internal-dep design system: tokens, accessible React Aria primitives (`DataGrid`, `Dialog`, `Drawer`), `Tone`, and `useTableParams`  |
+| `@repo/config`    | `packages/config`   | Shared ESLint (DAG boundaries, capability-slice & pure-model enforcement), Prettier, and `tsconfig` presets                               |
 
-Packages stay generic. Anything that knows about a business entity lives in `apps/*/src/features/<feature>/`.
+Packages stay strictly entity-agnostic. Anything that knows about a business entity (`transactions`, `payouts`, etc.) lives in `apps/*/src/features/<features>/`.
 
-## Feature structure
+## Feature Structure
 
-Both apps use the same layout. Unit tests sit next to the file they cover; the page-level test sits next to the route in `src/routes/`, because it needs the app's providers.
+Application workflows live inside `apps/*/src/features/<features>/` using vertical capability slices over domain and API foundations:
 
 ```text
-src/features/<feature>/
-├── api/          HTTP calls and query keys; accepts and returns domain types
-├── components/   Presentation only: data and callbacks in via props
-├── domain/       Pure business rules
-├── hooks/        Queries, mutations, forms, and the use-<feature>-page controller
-├── mappers/      DTO <-> domain, form <-> domain, and domain -> view model
-├── mocks/        MSW handlers and fixtures
-├── schemas/      Zod form schemas
-├── types/        Wire DTOs (*.dto.ts) and domain types (*.types.ts)
-├── <feature>-page.tsx
+src/features/<features>/
+├── model/        Core domain types, invariants/policies & shared display dictionaries
+├── api/          Wire DTOs, adapters, HttpClient calls, query keys & TanStack Query hooks
+├── list/         Browsing, filtering, KPIs, presenter & CSV export
+├── detail/       Single-record inspection drawer & lifecycle actions
+├── editor/       Create/edit modal, RHF + Zod schema & field-error mapping
+├── testing/      Feature-owned MSW fixtures & handlers
+├── <features>-view.tsx
 └── index.ts      The only file the rest of the app imports
 ```
 
-A feature gets everything app-specific as props. The route reads the locale and time zone from `useAppEnv()` and passes them to the page.
+## Rules Enforced by ESLint
 
-## Rules enforced by ESLint
+- **Strict one-way DAG:**
+  - `@repo/money`, `@repo/platform`, and `@repo/ui` are leaf packages with zero internal workspace dependencies.
+  - `@repo/sdk` depends only on `@repo/platform`.
+  - Apps do not import from each other.
+- **Feature isolation:** Features import `@repo/*` packages only—never other features, and never surrounding app code (`providers/`, `routes/`, `config/`).
+- **Encapsulated entry points:** App code imports a feature solely through `index.ts` (with `testing/*.ts` open for MSW setup and route tests); deep imports into `@repo/*/src/**` are blocked.
+- **Presentational purity:** `.tsx` components inside capability slices cannot import TanStack Query, runtime `@repo/sdk` clients/hooks, `api/*`, or `model/*-policy*`, and cannot call `window.confirm`.
+- **UI primitive encapsulation:** Only `@repo/ui` imports `react-aria-components`.
 
-- Dependencies point one way: apps → `ui`, `api-client` → `utils` → `types`. Apps may use every package.
-- Features import packages only: not other features, and not the app around them (`providers/`, `routes/`, `config/`).
-- App code imports a feature through its `index.ts`. `mocks/` is the one exception, for the MSW worker and route tests.
-- Apps do not import from each other.
-- Files in `components/` cannot import queries, mutations, the API client, mappers, domain rules, or DTOs, and cannot call `window.confirm`.
-- Only `@repo/ui` imports `react-aria-components`.
+## Fintech Conventions
 
-## Conventions
-
-- Money is stored as integer minor units with an ISO 4217 currency; different currencies are never summed.
-- List endpoints return a 0-based `PageResponse<T>`, rendered with `DataGrid`.
-- `HttpClient` owns retries, so TanStack Query's `retry` is disabled.
-- Styling uses CSS Modules and the tokens in `packages/ui/src/styles/tokens.css`.
+- **Money representation:** Integer minor units paired with an ISO 4217 currency (`@repo/money`); mixed currencies are never summed, compared, or averaged, and splits use largest-remainder allocation.
+- **Idempotency-safe retries:** `HttpClient` owns transient retries (`retry: false` in TanStack Query). Safe `GET` calls retry automatically; mutating calls (`POST`/`PATCH`) auto-retry **only** when carrying a deterministic `Idempotency-Key`.
+- **Allowlist log redaction:** `@repo/platform`'s `Logger` serializes only allowlisted operational metadata and scrubs PANs, CVVs, CPFs, tokens, emails, and URL query strings.
+- **Pagination:** List endpoints return a 0-based `PageResponse<T>`, rendered with `DataGrid`.
 
 ## Commands
 
@@ -74,6 +72,6 @@ pnpm test
 pnpm build
 ```
 
-## Local mocks
+## Local Mocks
 
-In development both apps serve API requests from MSW. To use a real backend, set `VITE_ENABLE_MOCKS=false` and `VITE_API_BASE_URL` in the app's `.env` (see `.env.example`). Mocks only run in development.
+In development apps serve API requests from feature-owned MSW handlers (including payload-fingerprinted idempotency replay and `409` conflict checks). To use a real backend, set `VITE_ENABLE_MOCKS=false` and `VITE_API_BASE_URL` in the app's `.env` (see `.env.example`).

@@ -1,6 +1,9 @@
-import type { HttpClient } from '@repo/api-client';
-import type { PageResponse } from '@repo/types';
-import { mapPageResponse } from '@repo/utils';
+import {
+  assertIdempotencyKey,
+  mapPageResponse,
+  type HttpClient,
+  type PageResponse,
+} from '@repo/sdk';
 import type {
   CreateTransactionInput,
   Transaction,
@@ -48,10 +51,11 @@ export async function createTransaction(
   input: CreateTransactionInput,
   idempotencyKey: string,
 ): Promise<Transaction> {
+  const validKey = assertIdempotencyKey(idempotencyKey, 'transactions.create');
   const dto = await client.post<TransactionDto, CreateTransactionDto>(
     BASE_PATH,
     transactionAdapter.toCreateDto(input),
-    { idempotencyKey },
+    { idempotencyKey: validKey },
   );
   return transactionAdapter.fromDto(dto);
 }

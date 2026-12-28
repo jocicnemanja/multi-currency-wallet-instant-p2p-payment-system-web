@@ -1,9 +1,10 @@
-import type { Tone } from '@repo/types';
 import type {
   TransactionCategory,
   TransactionDirection,
   TransactionStatus,
 } from './transaction';
+
+export type TransactionStatusTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 const STATUS_LABELS: Record<TransactionStatus, string> = {
   PENDING: 'Pending',
@@ -12,7 +13,7 @@ const STATUS_LABELS: Record<TransactionStatus, string> = {
   REVERSED: 'Reversed',
 };
 
-const STATUS_TONES: Record<TransactionStatus, Tone> = {
+const STATUS_TONES: Record<TransactionStatus, TransactionStatusTone> = {
   PENDING: 'warning',
   POSTED: 'success',
   FAILED: 'danger',
@@ -37,7 +38,7 @@ export function getTransactionStatusLabel(status: TransactionStatus): string {
   return STATUS_LABELS[status];
 }
 
-export function getTransactionStatusTone(status: TransactionStatus): Tone {
+export function getTransactionStatusTone(status: TransactionStatus): TransactionStatusTone {
   return STATUS_TONES[status];
 }
 

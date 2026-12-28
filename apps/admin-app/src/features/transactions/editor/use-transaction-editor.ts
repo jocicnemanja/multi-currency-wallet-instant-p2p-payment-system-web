@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
-import { isApiError } from '@repo/api-client';
+import { isApiError } from '@repo/sdk';
 import { useToast } from '@repo/ui';
 import { useCreateTransaction, useUpdateTransaction } from '../api/transaction-mutations';
 import type { Transaction } from '../model/transaction';

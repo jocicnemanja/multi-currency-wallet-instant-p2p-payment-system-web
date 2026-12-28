@@ -1,5 +1,5 @@
+import { isAppError } from '@repo/platform';
 import { describe, expect, it } from 'vitest';
-import { isAppError } from '@repo/utils';
 import type { TransactionFilterCriteria } from '../model/transaction';
 import { toTransactionListQuery, transactionAdapter } from './transaction-adapter';
 import type { TransactionDto } from './transaction-contracts';

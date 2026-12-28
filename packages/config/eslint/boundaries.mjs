@@ -9,8 +9,8 @@ const ROOT_PATH = resolve(
 );
 const RESOLVER_PATH = fileURLToPath(new URL('./workspace-resolver.cjs', import.meta.url));
 
-const PACKAGES = ['ui', 'api-client', 'utils', 'types', 'config'];
-const APP_PACKAGES = ['ui', 'api-client', 'utils', 'types'];
+const PACKAGES = ['ui', 'sdk', 'money', 'platform', 'config'];
+const APP_PACKAGES = ['ui', 'sdk', 'money', 'platform'];
 
 export const boundariesConfig = {
   plugins: { boundaries },
@@ -45,9 +45,7 @@ export const boundariesConfig = {
             allow: [['feature', { appName: '${from.appName}' }], ...APP_PACKAGES],
           },
           { from: 'feature', allow: APP_PACKAGES },
-          { from: 'ui', allow: ['utils', 'types'] },
-          { from: 'api-client', allow: ['utils', 'types'] },
-          { from: 'utils', allow: ['types'] },
+          { from: 'sdk', allow: ['platform'] },
         ],
       },
     ],
@@ -60,7 +58,7 @@ export const boundariesConfig = {
             target: ['feature'],
             disallow: ['**'],
             message:
-              'Import a feature through its index.ts. Only testing/ (or mocks/) is also open, for the MSW worker and route tests.',
+              'Import a feature through its index.ts. Only testing/ is also open, for the MSW worker and route tests.',
           },
           { target: ['feature'], allow: ['index.ts', 'testing/*.ts', 'mocks/*.ts'] },
         ],

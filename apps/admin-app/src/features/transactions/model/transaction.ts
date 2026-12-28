@@ -1,10 +1,6 @@
-import type {
-  CurrencyCode,
-  IsoDateString,
-  IsoTimestampString,
-  Money,
-  PageRequest,
-} from '@repo/types';
+import type { CurrencyCode, Money } from '@repo/money';
+import type { IsoDateString, IsoTimestampString } from '@repo/platform';
+import type { PageRequest } from '@repo/sdk';
 
 export const TRANSACTION_STATUSES = ['PENDING', 'POSTED', 'FAILED', 'REVERSED'] as const;
 export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];

@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@hookform/resolvers": "catalog:",
-    "@repo/api-client": "workspace:*",
-    "@repo/types": "workspace:*",
+    "@repo/money": "workspace:*",
+    "@repo/platform": "workspace:*",
+    "@repo/sdk": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@repo/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

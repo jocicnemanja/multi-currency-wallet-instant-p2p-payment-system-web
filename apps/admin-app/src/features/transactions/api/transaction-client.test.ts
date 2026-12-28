@@ -1,8 +1,8 @@
+import { createMoney } from '@repo/money';
+import { ApiError, HttpClient, createRetryPolicy } from '@repo/sdk';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { ApiError, HttpClient } from '@repo/api-client';
-import { createMoney } from '@repo/utils';
 import type { CreateTransactionInput } from '../model/transaction';
 import { TRANSACTION_FIXTURES } from '../testing/transaction-fixtures';
 import { resetTransactionsStore, transactionHandlers } from '../testing/transaction-handlers';
@@ -32,7 +32,7 @@ beforeAll(() => {
   // HttpClient captures fetch on construction, so create it after MSW has patched fetch.
   client = new HttpClient({
     baseUrl: 'http://localhost/api',
-    retryPolicy: { maxRetries: 0, baseDelayMs: 0, maxDelayMs: 0, shouldRetry: () => false },
+    retryPolicy: createRetryPolicy({ maxRetries: 1, baseDelayMs: 1, maxDelayMs: 5, jitter: false }),
   });
 });
 afterEach(() => {
@@ -58,12 +58,39 @@ describe('transaction-client', () => {
     expect(signed).toEqual([...signed].sort((a, b) => b - a));
   });
 
-  it('sends the idempotency key and does not create duplicates on replay', async () => {
+  it('enforces idempotency: replays matching payload, rejects payload mismatch (409), and deduplicates concurrent requests', async () => {
     const created = await createTransaction(client, INPUT, 'key-1');
     const replayed = await createTransaction(client, INPUT, 'key-1');
 
     expect(created).toMatchObject({ status: 'PENDING', amount: INPUT.amount });
     expect(replayed.id).toBe(created.id);
+
+    await expect(
+      createTransaction(client, { ...INPUT, amount: createMoney(99900, 'USD') }, 'key-1'),
+    ).rejects.toMatchObject({
+      status: 409,
+      errorCode: 'IDEMPOTENCY_KEY_CONFLICT',
+    });
+
+    const [concurrentA, concurrentB] = await Promise.all([
+      createTransaction(client, INPUT, 'key-concurrent'),
+      createTransaction(client, INPUT, 'key-concurrent'),
+    ]);
+    expect(concurrentA.id).toBe(concurrentB.id);
+  });
+
+  it('retries transient 503 with the same Idempotency-Key without creating duplicates', async () => {
+    server.use(
+      http.post(
+        '*/v1/transactions',
+        () => HttpResponse.json({ message: 'Service unavailable' }, { status: 503 }),
+        { once: true },
+      ),
+    );
+
+    const created = await createTransaction(client, INPUT, 'key-503');
+    const replay = await createTransaction(client, INPUT, 'key-503');
+    expect(created.id).toBe(replay.id);
   });
 
   it('gets, updates, and deletes a transaction', async () => {

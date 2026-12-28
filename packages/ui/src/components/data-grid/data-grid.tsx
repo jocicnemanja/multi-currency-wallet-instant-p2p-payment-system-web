@@ -8,7 +8,7 @@ import {
   TableHeader as AriaTableHeader,
   type SortDescriptor as AriaSortDescriptor,
 } from 'react-aria-components';
-import { DEFAULT_PAGE_SIZES } from '@repo/utils';
+import { DEFAULT_PAGE_SIZES } from '../../hooks/table-params';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { DataGridPaginationBar } from './data-grid-pagination';

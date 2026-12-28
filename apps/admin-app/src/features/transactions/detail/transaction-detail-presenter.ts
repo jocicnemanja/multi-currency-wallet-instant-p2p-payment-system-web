@@ -1,5 +1,6 @@
-import type { Tone } from '@repo/types';
-import { formatCurrency, formatLocalDate } from '@repo/utils';
+import { formatCurrency } from '@repo/money';
+import { formatLocalDate } from '@repo/platform';
+import type { Tone } from '@repo/ui';
 import type { Transaction, TransactionFormatOptions } from '../model/transaction';
 import {
   getTransactionCategoryLabel,

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-28
 - **Applies to:** `apps/admin-app/src/features/*` (and reference blueprint for enterprise features across the monorepo)
-- **Related:** [ADR 0002: Monorepo Architecture](./0002-monorepo-architecture.md)
+- **Related:** [ADR 0001: Monorepo Architecture & Cohesive Capability Packages](./0001-monorepo-architecture.md)
 
 ---
 
@@ -63,13 +63,13 @@ src/features/<features>/                    # Plural feature directory (e.g., tr
 │   ├── <entity>.ts                         # Core entity, enums, filter criteria, query & input types
 │   ├── <entity>-policy.ts                  # Business invariants, type guards, status state machine
 │   ├── <entity>-policy.test.ts
-│   └── <entity>-display.ts                 # Shared enum -> human label & badge Tone dictionaries
+│   └── <entity>-display.ts                 # Shared enum -> human label & badge tone dictionaries
 │
 ├── api/                                    # Server communication & TanStack Query cache foundation
 │   ├── <entity>-contracts.ts               # Wire DTOs (snake_case, untrusted server payloads)
 │   ├── <entity>-adapter.ts                 # Wire DTO <-> Domain entity mapping & URL query sanitization
 │   ├── <entity>-adapter.test.ts
-│   ├── <entity>-client.ts                  # Pure HttpClient functions
+│   ├── <entity>-client.ts                  # Pure HttpClient functions built on @repo/sdk
 │   ├── <entity>-client.test.ts
 │   ├── <entity>-keys.ts                    # TanStack Query key factory
 │   ├── <entity>-queries.ts                 # useQuery hooks
@@ -121,14 +121,14 @@ Dependencies inside a feature point strictly **downward** and **never sideways**
            api/                  (Depends only on model/ and @repo/* packages)
              │
              ▼
-          model/                 (Pure domain — depends only on @repo/types and @repo/utils)
+          model/                 (Pure domain — depends only on @repo/money, @repo/platform, and @repo/sdk types)
 ```
 
 These rules are enforced in `packages/config/eslint/base.mjs` and `packages/config/eslint/boundaries.mjs`:
 1. **Encapsulated feature entry point:** External app code (`routes/`, `layouts/`) may only import from `features/<features>/index.ts` (with `testing/*.ts` explicitly opened for MSW setup and route integration tests).
-2. **Pure `model/` layer:** Files in `model/` cannot import `react`, `react-dom`, `@repo/ui`, `@repo/api-client`, `@tanstack/react-query`, or any sibling folder (`api/`, `list/`, `detail/`, `editor/`, `testing/`).
+2. **Pure `model/` layer:** Files in `model/` cannot import `react`, `react-dom`, `@repo/ui`, runtime `@repo/sdk` values, `@tanstack/react-query`, or any sibling folder (`api/`, `list/`, `detail/`, `editor/`, `testing/`).
 3. **Capability-slice isolation:** `list/`, `detail/`, and `editor/` cannot import from each other. Each owns its own tailored view-model (`TransactionRowView` vs. `TransactionDetailView`) and colocated CSS Module. Shared coordination happens via callbacks/props in `<features>-view.tsx`.
-4. **Pure presentational `.tsx` components:** `.tsx` files inside capability slices receive formatted data and callbacks via props; they cannot import `@tanstack/react-query`, `@repo/api-client`, `api/*`, or `model/*-policy*`, and cannot call `window.confirm`.
+4. **Pure presentational `.tsx` components:** `.tsx` files inside capability slices receive formatted data and callbacks via props; they cannot import `@tanstack/react-query`, runtime `@repo/sdk` functions/hooks, `api/*`, or `model/*-policy*`, and cannot call `window.confirm`.
 
 ### 3. Standardized Naming Rules
 

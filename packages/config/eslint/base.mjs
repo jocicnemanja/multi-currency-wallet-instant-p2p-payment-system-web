@@ -22,7 +22,7 @@ const REACT_ARIA_PATH = {
 
 const PACKAGE_INTERNALS_PATTERN = {
   group: ['@repo/*/src/**', '**/packages/*/src/**'],
-  message: 'Deep imports into package internals are forbidden. Use the barrel export.',
+  message: 'Deep imports into package internals are forbidden. Use declared package exports.',
 };
 
 export const reactAriaRestriction = {
@@ -61,7 +61,7 @@ function createPureComponentRules(extraForbiddenGroups = []) {
         paths: [
           REACT_ARIA_PATH,
           { name: '@tanstack/react-query', message: PURE_COMPONENT_MESSAGE },
-          { name: '@repo/api-client', message: PURE_COMPONENT_MESSAGE },
+          { name: '@repo/sdk', allowTypeImports: true, message: PURE_COMPONENT_MESSAGE },
         ],
         patterns: [
           PACKAGE_INTERNALS_PATTERN,
@@ -89,7 +89,6 @@ function createPureComponentRules(extraForbiddenGroups = []) {
   };
 }
 
-// Legacy layout support (apps/web)
 export const pureComponentsConfig = {
   files: ['apps/*/src/features/*/components/**/*.{ts,tsx}'],
   rules: createPureComponentRules(),
@@ -106,7 +105,7 @@ export const pureModelConfig = {
           { name: 'react', message: PURE_MODEL_MESSAGE },
           { name: 'react-dom', message: PURE_MODEL_MESSAGE },
           { name: '@repo/ui', message: PURE_MODEL_MESSAGE },
-          { name: '@repo/api-client', message: PURE_MODEL_MESSAGE },
+          { name: '@repo/sdk', allowTypeImports: true, message: PURE_MODEL_MESSAGE },
           { name: '@tanstack/react-query', message: PURE_MODEL_MESSAGE },
         ],
         patterns: [

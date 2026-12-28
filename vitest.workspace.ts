@@ -6,8 +6,9 @@ export default defineWorkspace([
       name: 'unit-node',
       environment: 'node',
       include: [
-        'packages/utils/src/**/*.test.ts',
-        'packages/api-client/src/**/*.test.ts',
+        'packages/money/src/**/*.test.ts',
+        'packages/platform/src/**/*.test.ts',
+        'packages/sdk/src/**/*.test.ts',
         'packages/ui/src/**/*.test.ts',
         'apps/web/src/**/*.test.ts',
         'apps/admin-app/src/**/*.test.ts',
@@ -20,6 +21,7 @@ export default defineWorkspace([
       environment: 'jsdom',
       globals: true,
       include: [
+        'packages/sdk/src/**/*.test.tsx',
         'packages/ui/src/**/*.test.tsx',
         'apps/web/src/**/*.test.tsx',
         'apps/admin-app/src/**/*.test.tsx',

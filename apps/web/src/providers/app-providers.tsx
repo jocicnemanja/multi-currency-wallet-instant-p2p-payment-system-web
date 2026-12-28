@@ -1,10 +1,9 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { createContext, use, useMemo, useState, type ReactElement, type ReactNode } from 'react';
-import { ApiClientProvider, HttpClient } from '@repo/api-client';
+import { createConsoleLogger, type AppEnv } from '@repo/platform';
+import { ApiClientProvider, HttpClient } from '@repo/sdk';
 import { ToastProvider } from '@repo/ui';
-import { createConsoleLogger } from '@repo/utils';
-import type { AppEnv } from '../config/env';
 import { createQueryClient } from './query-client';
 
 const AppEnvContext = createContext<AppEnv | null>(null);

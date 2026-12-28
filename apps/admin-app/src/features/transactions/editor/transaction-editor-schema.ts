@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import type { CurrencyCode } from '@repo/types';
-import { CURRENCY_EXPONENTS, toMinor } from '@repo/utils';
+import { CURRENCY_EXPONENTS, toMinor, type CurrencyCode } from '@repo/money';
 import { TRANSACTION_CATEGORIES, TRANSACTION_DIRECTIONS } from '../model/transaction';
 
 const CURRENCY_VALUES = Object.keys(CURRENCY_EXPONENTS) as [CurrencyCode, ...CurrencyCode[]];

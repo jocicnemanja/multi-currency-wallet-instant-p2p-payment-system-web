@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
-import type { SelectOption } from '@repo/types';
+import type { SelectOption } from '../../types/primitives';
 import styles from './form-field.module.css';
 
 export interface FormFieldRootProps {

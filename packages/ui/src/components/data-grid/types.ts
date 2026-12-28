@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
-import type { PageResponse, SortDirection, SortState } from '@repo/types';
+import type { SortDirection, SortState } from '../../hooks/table-params';
 
 export type DataGridAlign = 'left' | 'center' | 'right';
 export type DataGridSortDirection = SortDirection;
 export type DataGridSort<TSortKey extends string = string> = SortState<TSortKey>;
 export type DataGridSelectionMode = 'single' | 'multiple';
 
-export type DataGridPage<T> = Pick<
-  PageResponse<T>,
-  'content' | 'number' | 'size' | 'totalElements' | 'totalPages'
->;
+export interface DataGridPage<T> {
+  readonly content: readonly T[];
+  readonly number: number;
+  readonly size: number;
+  readonly totalElements: number;
+  readonly totalPages: number;
+}
 
 export interface DataGridColumn<T, TSortKey extends string = string> {
   readonly id: string;

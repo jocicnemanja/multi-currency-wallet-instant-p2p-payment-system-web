@@ -1,5 +1,5 @@
+import { buildPageResponse, parseSortParam } from '@repo/sdk';
 import { http, HttpResponse } from 'msw';
-import { buildPageResponse, parseSortParam } from '@repo/utils';
 import type {
   CreateTransactionDto,
   TransactionDto,
@@ -13,15 +13,32 @@ import {
 } from '../model/transaction-policy';
 import { TRANSACTION_FIXTURES } from './transaction-fixtures';
 
+interface IdempotencyRecord {
+  readonly fingerprint: string;
+  readonly resultPromise: Promise<TransactionDto>;
+}
+
 const COLLECTION = '*/v1/transactions';
 const ITEM = '*/v1/transactions/:id';
 
 let store: TransactionDto[] = [...TRANSACTION_FIXTURES];
-const idempotencyStore = new Map<string, TransactionDto>();
+const idempotencyStore = new Map<string, IdempotencyRecord>();
 
 export function resetTransactionsStore(): void {
   store = [...TRANSACTION_FIXTURES];
   idempotencyStore.clear();
+}
+
+function fingerprintPayload(payload: CreateTransactionDto): string {
+  return JSON.stringify({
+    description: payload.description,
+    counterparty_name: payload.counterparty_name,
+    amount_minor: payload.amount_minor,
+    currency: payload.currency,
+    direction: payload.direction,
+    category: payload.category,
+    occurred_at: payload.occurred_at,
+  });
 }
 
 function compareText(left: string, right: string): number {
@@ -77,7 +94,10 @@ function matchesFilters(dto: TransactionDto, params: URLSearchParams): boolean {
 }
 
 function notFound(id: string) {
-  return HttpResponse.json({ message: `Transaction ${id} was not found.` }, { status: 404 });
+  return HttpResponse.json(
+    { code: 'TRANSACTION_NOT_FOUND', message: `Transaction ${id} was not found.` },
+    { status: 404 },
+  );
 }
 
 export const transactionHandlers = [
@@ -99,24 +119,50 @@ export const transactionHandlers = [
   }),
 
   http.post(COLLECTION, async ({ request }) => {
-    const idempotencyKey = request.headers.get('Idempotency-Key');
-    const replay = idempotencyKey ? idempotencyStore.get(idempotencyKey) : undefined;
-    if (replay) {
-      return HttpResponse.json(replay, { status: 201 });
-    }
     const body = (await request.json()) as CreateTransactionDto;
-    const now = new Date().toISOString();
-    const created: TransactionDto = {
-      ...body,
-      id: `tx_${crypto.randomUUID().slice(0, 8)}`,
-      reference_code: `REF-${Date.now().toString().slice(-6)}`,
-      status: 'PENDING',
-      created_at: now,
-    };
-    store = [created, ...store];
-    if (idempotencyKey) {
-      idempotencyStore.set(idempotencyKey, created);
+    const idempotencyKey = request.headers.get('Idempotency-Key')?.trim();
+    const scopedKey = idempotencyKey ? `transactions.create:${idempotencyKey}` : undefined;
+    const incomingFingerprint = fingerprintPayload(body);
+
+    if (scopedKey) {
+      const existing = idempotencyStore.get(scopedKey);
+      if (existing) {
+        if (existing.fingerprint !== incomingFingerprint) {
+          return HttpResponse.json(
+            {
+              code: 'IDEMPOTENCY_KEY_CONFLICT',
+              message: 'Idempotency-Key was already used with different request parameters.',
+            },
+            { status: 409 },
+          );
+        }
+        const replayed = await existing.resultPromise;
+        return HttpResponse.json(replayed, { status: 201 });
+      }
     }
+
+    const executeCreate = async (): Promise<TransactionDto> => {
+      const now = new Date().toISOString();
+      const created: TransactionDto = {
+        ...body,
+        id: `tx_${crypto.randomUUID().slice(0, 8)}`,
+        reference_code: `REF-${Date.now().toString().slice(-6)}`,
+        status: 'PENDING',
+        created_at: now,
+      };
+      store = [created, ...store];
+      return created;
+    };
+
+    const resultPromise = executeCreate();
+    if (scopedKey) {
+      idempotencyStore.set(scopedKey, {
+        fingerprint: incomingFingerprint,
+        resultPromise,
+      });
+    }
+
+    const created = await resultPromise;
     return HttpResponse.json(created, { status: 201 });
   }),
 
@@ -144,7 +190,10 @@ export const transactionHandlers = [
       : null;
     if (action?.nextStatus !== status) {
       return HttpResponse.json(
-        { message: `Invalid status transition from ${existing.status} to ${status}.` },
+        {
+          code: 'INVALID_STATUS_TRANSITION',
+          message: `Invalid status transition from ${existing.status} to ${status}.`,
+        },
         { status: 409 },
       );
     }

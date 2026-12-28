@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CurrencyCode } from '@repo/types';
-import { createMoney } from '@repo/utils';
+import { createMoney, type CurrencyCode } from '@repo/money';
 import type { Transaction, TransactionDirection } from './transaction';
 import { getAvailableStatusAction, summarizeTransactionsByCurrency } from './transaction-policy';
 

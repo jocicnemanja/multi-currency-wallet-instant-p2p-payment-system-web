@@ -1,12 +1,15 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import type { FilterValues, SortState, TableParamsDefaults, TableQueryParams } from '@repo/types';
 import {
   DEFAULT_PAGE_SIZES,
   getNextSortState,
   parseTableSearchParams,
   serializeTableSearchParams,
-} from '@repo/utils';
+  type FilterValues,
+  type SortState,
+  type TableParamsDefaults,
+  type TableQueryParams,
+} from './table-params';
 
 export interface UseTableParamsOptions<
   TFilters extends FilterValues,

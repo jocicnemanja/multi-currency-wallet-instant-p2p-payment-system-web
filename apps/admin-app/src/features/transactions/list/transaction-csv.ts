@@ -1,4 +1,4 @@
-import { formatMinorToMajorString } from '@repo/utils';
+import { formatMinorToMajorString } from '@repo/money';
 import type { Transaction } from '../model/transaction';
 
 const CSV_HEADER = [

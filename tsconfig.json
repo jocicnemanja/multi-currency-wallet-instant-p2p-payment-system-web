@@ -1,9 +1,9 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/types" },
-    { "path": "packages/utils" },
-    { "path": "packages/api-client" },
+    { "path": "packages/money" },
+    { "path": "packages/platform" },
+    { "path": "packages/sdk" },
     { "path": "packages/ui" },
     { "path": "apps/web" },
     { "path": "apps/admin-app" }

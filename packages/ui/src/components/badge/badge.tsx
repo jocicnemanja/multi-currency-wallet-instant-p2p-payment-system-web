@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import type { Tone } from '@repo/types';
+import type { Tone } from '../../types/primitives';
 import styles from './badge.module.css';
 
 export interface BadgeProps {

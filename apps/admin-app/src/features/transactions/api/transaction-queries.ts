@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useApiClient } from '@repo/api-client';
+import { useApiClient } from '@repo/sdk';
 import type { Transaction, TransactionListQuery } from '../model/transaction';
 import { getTransaction, listTransactions } from './transaction-client';
 import { transactionKeys } from './transaction-keys';

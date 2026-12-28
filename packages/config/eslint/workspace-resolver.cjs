@@ -1,6 +1,6 @@
 /**
  * Resolver for eslint-plugin-boundaries. The default node resolver cannot follow
- * extensionless TypeScript imports or `@repo/*` package exports, and unresolved
+ * extensionless TypeScript imports or `@repo/*` package subpath exports, and unresolved
  * imports are silently skipped by the boundaries rules.
  */
 const fs = require('node:fs');
@@ -16,12 +16,26 @@ function findFile(basePath) {
   );
 }
 
+function resolveWorkspacePackage(pkgName, subpath) {
+  const pkgDir = path.join(PACKAGES_DIR, pkgName);
+  const pkgJsonPath = path.join(pkgDir, 'package.json');
+  if (fs.statSync(pkgJsonPath, { throwIfNoEntry: false })?.isFile()) {
+    const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+    const exportKey = subpath ? `./${subpath}` : '.';
+    const exportTarget = pkgJson.exports?.[exportKey];
+    if (typeof exportTarget === 'string') {
+      return path.resolve(pkgDir, exportTarget);
+    }
+  }
+  return subpath ? path.join(pkgDir, 'src', subpath) : path.join(pkgDir, 'src/index.ts');
+}
+
 module.exports = {
   interfaceVersion: 2,
   resolve(source, importer) {
-    const workspacePackage = /^@repo\/([^/]+)$/.exec(source);
+    const workspacePackage = /^@repo\/([^/]+)(?:\/(.+))?$/.exec(source);
     const basePath = workspacePackage
-      ? path.join(PACKAGES_DIR, workspacePackage[1], 'src/index.ts')
+      ? resolveWorkspacePackage(workspacePackage[1], workspacePackage[2])
       : source.startsWith('.')
         ? path.resolve(path.dirname(importer), source)
         : undefined;

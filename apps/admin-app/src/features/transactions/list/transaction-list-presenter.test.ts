@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMoney } from '@repo/utils';
+import { createMoney } from '@repo/money';
 import type { Transaction } from '../model/transaction';
 import { toTransactionRowView, toTransactionSummaryView } from './transaction-list-presenter';
 
