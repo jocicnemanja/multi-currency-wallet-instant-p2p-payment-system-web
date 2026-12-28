@@ -17,7 +17,7 @@ See [ADR 0002: Monorepo Architecture](./docs/adr/0002-monorepo-architecture.md) 
 
 | Package            | Path                  | Responsibility                                                                                                      |
 | ------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `@repo/web`        | `apps/web`            | Customer app: transaction CRUD, filters, CSV export                                                                 |
+| `@repo/web`        | `apps/web`            | Customer wallet app                                                                                                 |
 | `@repo/admin-app`  | `apps/admin-app`      | Admin app: transaction CRUD plus status transitions                                                                 |
 | `@repo/types`      | `packages/types`      | Shared generic contracts with no runtime code: `PageResponse<T>`, `SortState`, `DtoMapper`, `Money`, `SelectOption` |
 | `@repo/utils`      | `packages/utils`      | Framework-agnostic helpers: money, date, pagination, URL table params, file download, errors, logging               |

@@ -1,4 +1,6 @@
+import type { RequestHandler } from 'msw';
 import { setupWorker } from 'msw/browser';
-import { transactionHandlers } from '../features/transactions/mocks/transaction.handlers';
 
-export const worker = setupWorker(...transactionHandlers);
+const handlers: readonly RequestHandler[] = [];
+
+export const worker = setupWorker(...handlers);

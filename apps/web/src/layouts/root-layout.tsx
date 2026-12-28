@@ -1,10 +1,7 @@
 import type { ReactElement } from 'react';
 import { AppShell, useTheme, type AppShellNavItem } from '@repo/ui';
 
-const NAV_ITEMS: readonly AppShellNavItem[] = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/transactions', label: 'Transactions' },
-];
+const NAV_ITEMS: readonly AppShellNavItem[] = [{ to: '/', label: 'Dashboard', end: true }];
 
 export function RootLayout(): ReactElement {
   const { theme, toggleTheme } = useTheme();

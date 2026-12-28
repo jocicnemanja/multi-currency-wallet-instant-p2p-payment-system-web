@@ -13,11 +13,6 @@ export const router = createBrowserRouter([
         lazy: () => import('./dashboard-route'),
         errorElement: <RouteErrorBoundary />,
       },
-      {
-        path: 'transactions',
-        lazy: () => import('./transactions-route'),
-        errorElement: <RouteErrorBoundary />,
-      },
     ],
   },
 ]);
