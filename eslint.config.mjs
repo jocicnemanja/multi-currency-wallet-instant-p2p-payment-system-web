@@ -1,4 +1,10 @@
-import { baseConfig, pureComponentsConfig, reactAriaRestriction } from '@repo/config/eslint/base';
+import {
+  baseConfig,
+  capabilitySliceConfigs,
+  pureComponentsConfig,
+  pureModelConfig,
+  reactAriaRestriction,
+} from '@repo/config/eslint/base';
 import { boundariesConfig } from '@repo/config/eslint/boundaries';
 import { reactConfig } from '@repo/config/eslint/react';
 
@@ -18,5 +24,7 @@ export default [
   boundariesConfig,
   reactAriaRestriction,
   pureComponentsConfig,
+  pureModelConfig,
+  ...capabilitySliceConfigs,
   reactConfig,
 ];

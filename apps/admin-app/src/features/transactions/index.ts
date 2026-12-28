@@ -1,1 +1,1 @@
-export { TransactionsPage } from './transactions-page';
+export { TransactionsView } from './transactions-view';

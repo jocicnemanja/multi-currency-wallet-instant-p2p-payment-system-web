@@ -6,11 +6,11 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { TRANSACTION_FIXTURES } from '../features/transactions/mocks/transaction.fixtures';
+import { TRANSACTION_FIXTURES } from '../features/transactions/testing/transaction-fixtures';
 import {
   resetTransactionsStore,
   transactionHandlers,
-} from '../features/transactions/mocks/transaction.handlers';
+} from '../features/transactions/testing/transaction-handlers';
 import { AppProviders } from '../providers/app-providers';
 import { Component as TransactionsRoute } from './transactions-route';
 

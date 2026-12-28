@@ -60,9 +60,9 @@ export const boundariesConfig = {
             target: ['feature'],
             disallow: ['**'],
             message:
-              'Import a feature through its index.ts. Only mocks/ is also open, for the MSW worker and route tests.',
+              'Import a feature through its index.ts. Only testing/ (or mocks/) is also open, for the MSW worker and route tests.',
           },
-          { target: ['feature'], allow: ['index.ts', 'mocks/*.ts'] },
+          { target: ['feature'], allow: ['index.ts', 'testing/*.ts', 'mocks/*.ts'] },
         ],
       },
     ],

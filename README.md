@@ -2,6 +2,17 @@
 
 A React 19 + TypeScript monorepo with a customer wallet app and a back-office admin app.
 
+## Why a Monorepo?
+
+Customer wallets (`@repo/web`) and back-office operations (`@repo/admin-app`) require **separate builds, privilege boundaries, and deployments**, yet must never drift on **financial arithmetic, wire pagination/error semantics, or accessible UI primitives**:
+
+- **Independent security & deployment surfaces:** Customer and admin apps ship as isolated Vite bundles so privileged back-office routes and operational controls never leak into the public client bundle.
+- **Zero-drift money & transport primitives:** Integer minor-unit `Money` math, ISO 4217 currency exponents, `PageResponse<T>` contracts, `HttpClient` retry/error handling, and `DataGrid` / dialog primitives live once in `@repo/*` packages and are shared directly from TypeScript source (`workspace:*`).
+- **Generic packages, isolated business workflows:** Shared packages stay strictly entity-agnostic while domain features live per app (`apps/*/src/features/*`), preventing customer UX and admin workflows (approvals, status transitions, reconciliation) from coupling to each other.
+- **Atomic verification & enforced boundaries:** A single `pnpm` `catalog:`, Turborepo task pipeline, and `@repo/config` ESLint boundary graph typecheck, lint, and test cross-package changes across both apps in one pass.
+
+See [ADR 0002: Monorepo Architecture](./docs/adr/0002-monorepo-architecture.md) and [ADR 0001: Vertical Capability-Slice Feature Structure](./docs/adr/0001-vertical-capability-slice-feature-structure.md) for full architectural decisions.
+
 ## Packages
 
 | Package            | Path                  | Responsibility                                                                                                      |
