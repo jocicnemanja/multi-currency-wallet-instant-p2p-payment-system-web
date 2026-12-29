@@ -19,6 +19,7 @@ export default [
       '**/node_modules/**',
       '**/.turbo/**',
       '**/coverage/**',
+      '**/storybook-static/**',
       '**/public/mockServiceWorker.js',
       '**/.github/modernize/**',
       '**/*.cjs',

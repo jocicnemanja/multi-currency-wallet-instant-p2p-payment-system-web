@@ -12,6 +12,7 @@
     "typecheck": "turbo typecheck",
     "lint": "turbo lint",
     "test": "turbo test",
+    "storybook": "pnpm --filter @repo/ui storybook",
     "format": "prettier --write ."
   },
   "devDependencies": {
