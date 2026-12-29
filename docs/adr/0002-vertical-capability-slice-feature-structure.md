@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-28
 - **Applies to:** `apps/admin-app/src/features/*` (and reference blueprint for enterprise features across the monorepo)
-- **Related:** [ADR 0001: Monorepo Architecture & Cohesive Capability Packages](./0001-monorepo-architecture.md)
+- **Related:** [ADR 0001: Monorepo Architecture & Cohesive Capability Packages](./0001-monorepo-architecture.md), [ADR 0003: Route-Level Lazy Loading, Intent Prefetching & Bundle Splitting Strategy](./0003-route-level-lazy-loading-and-code-splitting.md)
 
 ---
 
@@ -35,25 +35,9 @@ We needed a repeatable, high-cohesion folder and naming standard enforced automa
 
 ---
 
-## Considered Options
-
-### Option A: Keep 8 Technical Micro-Folders
-Organize every file strictly by technical artifact (`hooks/`, `mappers/`, `schemas/`, `components/`, `types/`, `domain/`, `api/`, `mocks/`).
-- **Rejected:** Scales poorly as capabilities multiply; forces unrelated mappers, hooks, and view-models into the same folders and encourages monolithic page hooks.
-
-### Option B: 4 Horizontal Layers (`model/`, `api/`, `ui/`, `testing/`)
-Collapse the 8 folders into 4 horizontal layers inspired by Feature-Sliced Design.
-- **Pros:** Separates server state (`api/`), pure domain (`model/`), and presentation (`ui/`).
-- **Cons:** Once an admin module has 4–6 workflows (table + filters + bulk export + detail drawer + editor modal + approval flow), `ui/` becomes a crowded catch-all folder unless sub-sliced anyway.
-
-### Option C (Chosen): Vertical Capability Slices over Shared Foundations (`model/`, `api/` + capability slices)
-Keep **two shared horizontal foundations** inside the feature (`model/` and `api/`), and slice all user-facing workflows **vertically by capability** (`list/`, `detail/`, `editor/`, and future slices such as `approval/` or `reconciliation/`), composed at the feature root (`<features>-view.tsx`).
-
----
-
 ## Decision Outcome
 
-We adopt **Option C: Vertical Capability Slices** with standardized **pure kebab-case** naming and **ESLint boundary enforcement**.
+We adopt **Vertical Capability Slices over Shared Foundations (`model/` and `api/`)** with standardized **pure kebab-case** naming and **ESLint boundary enforcement**: each feature keeps two shared horizontal foundations (`model/` for pure domain invariants and `api/` for transport + TanStack Query state) and slices all user-facing workflows vertically by capability (`list/`, `detail/`, `editor/`, and future slices such as `approval/` or `reconciliation/`), composed at `<features>-view.tsx`.
 
 ### 1. Canonical Feature Layout
 
@@ -148,6 +132,13 @@ Rules 2–7 also apply to dynamic `import()`.
 | **Dot suffixes** | Reserved for `.test.ts(x)` & `.module.css` | `transaction-adapter.test.ts` | Eliminates mixed `.mapper.ts` / `-form.mapper.ts` hybrids |
 | **UI vs. Type names** | Concrete widget suffix vs. `-Criteria` / `-Query` | `TransactionFilterBar` vs. `TransactionFilterCriteria` | Prevents component/type identifier collisions |
 | **Role vocabulary** | `contracts`, `adapter`, `client`, `policy`, `presenter` | `transaction-adapter.ts`, `transaction-list-presenter.ts` | Names the exact architectural responsibility rather than generic `mapper` or `rules` |
+
+---
+
+### Alternatives Briefly Considered
+
+- **8 technical micro-folders (`api/`, `components/`, `domain/`, `hooks/`, `mappers/`, `mocks/`, `schemas/`, `types/`):** Rejected because changes span 4–5 folders, unrelated mappers/hooks share buckets, and page controllers degrade into god-hooks.
+- **4 horizontal layers (`model/`, `api/`, `ui/`, `testing/`):** Set aside because once an operational module grows to 4–6 workflows (grid, filters, CSV export, detail drawer, editor modal, approvals), a single `ui/` directory becomes overcrowded without capability sub-slicing.
 
 ---
 

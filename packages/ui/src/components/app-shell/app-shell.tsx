@@ -9,6 +9,7 @@ export interface AppShellNavItem {
   readonly to: string;
   readonly label: string;
   readonly end?: boolean;
+  readonly onPrefetch?: () => void;
 }
 
 export interface AppShellProps {
@@ -33,7 +34,14 @@ export function AppShell({
           <span className={styles.brand}>{brand}</span>
           <nav className={styles.nav} aria-label="Main navigation">
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={styles.link}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={styles.link}
+                onMouseEnter={item.onPrefetch}
+                onFocus={item.onPrefetch}
+              >
                 {item.label}
               </NavLink>
             ))}

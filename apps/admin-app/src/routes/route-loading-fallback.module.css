@@ -1,0 +1,9 @@
+.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  padding: var(--primitive-space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--primitive-text-base);
+}

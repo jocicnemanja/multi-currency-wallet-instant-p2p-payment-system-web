@@ -11,7 +11,7 @@ Customer wallets (`@repo/web`) and back-office operations (`@repo/admin-app`) re
 - **Isolated business features:** Shared packages stay 100% entity-agnostic. Every business domain (`transactions`, future `payouts`, `wallets`, `settlements`) lives inside `apps/*/src/features/<features>/` so customer UX and back-office workflows evolve independently.
 - **Atomic verification & enforced boundaries:** A single `pnpm` `catalog:`, Turborepo task pipeline, and `@repo/config` ESLint boundary graph typecheck, lint, and test cross-package changes across all apps and packages in one pass.
 
-See [ADR 0001: Monorepo Architecture](./docs/adr/0001-monorepo-architecture.md) and [ADR 0002: Vertical Capability-Slice Feature Structure](./docs/adr/0002-vertical-capability-slice-feature-structure.md) for full architectural decisions.
+See [ADR 0001: Monorepo Architecture](./docs/adr/0001-monorepo-architecture.md), [ADR 0002: Vertical Capability-Slice Feature Structure](./docs/adr/0002-vertical-capability-slice-feature-structure.md), and [ADR 0003: Route-Level Lazy Loading & Bundle Splitting](./docs/adr/0003-route-level-lazy-loading-and-code-splitting.md) for full architectural decisions.
 
 ## Packages & Apps
 
