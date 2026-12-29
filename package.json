@@ -13,6 +13,7 @@
     "lint": "turbo lint",
     "test": "turbo test",
     "storybook": "pnpm --filter @repo/ui storybook",
+    "build-storybook": "turbo build-storybook",
     "format": "prettier --write ."
   },
   "devDependencies": {

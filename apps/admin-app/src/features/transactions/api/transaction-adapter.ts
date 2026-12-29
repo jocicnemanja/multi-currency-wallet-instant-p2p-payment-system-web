@@ -5,6 +5,7 @@ import type { TableQueryParams } from '@repo/ui';
 import type {
   CreateTransactionInput,
   Transaction,
+  TransactionExportQuery,
   TransactionFilterCriteria,
   TransactionListQuery,
   TransactionSortField,
@@ -13,6 +14,7 @@ import type {
 import {
   isTransactionCategory,
   isTransactionDirection,
+  isTransactionSortField,
   isTransactionStatus,
 } from '../model/transaction-policy';
 import type {
@@ -100,14 +102,22 @@ export function toTransactionListQuery(
 ): TransactionListQuery {
   // URL values are user-editable; drop anything outside the allowed sets.
   const { status, direction, category, currency } = params.filters;
+  const validSort = params.sort && isTransactionSortField(params.sort.field) ? params.sort : null;
   return {
     page: params.page,
     size: params.size,
-    sort: formatSortParam(params.sort),
+    sort: formatSortParam(validSort),
     search: params.search.trim() || undefined,
     status: isTransactionStatus(status) ? status : undefined,
     direction: isTransactionDirection(direction) ? direction : undefined,
     category: isTransactionCategory(category) ? category : undefined,
     currency: isSupportedCurrency(currency) ? currency : undefined,
   };
+}
+
+export function toTransactionExportQuery(
+  params: TableQueryParams<TransactionFilterCriteria, TransactionSortField>,
+): TransactionExportQuery {
+  const { page: _page, size: _size, ...exportQuery } = toTransactionListQuery(params);
+  return exportQuery;
 }

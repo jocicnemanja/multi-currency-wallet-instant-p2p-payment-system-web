@@ -23,6 +23,7 @@ export function createTransactionTableColumns({
       header: 'Reference',
       isRowHeader: true,
       sortable: true,
+      tabularNums: true,
       cell: (row) => (
         <div className={styles.primaryCell}>
           <code className={styles.refCode}>{row.referenceCode}</code>
@@ -46,6 +47,7 @@ export function createTransactionTableColumns({
       id: 'amountMinor',
       header: 'Amount',
       sortable: true,
+      numeric: true,
       align: 'right',
       cell: (row) => (
         <span className={styles.amount} data-tone={row.amountTone}>
@@ -63,6 +65,7 @@ export function createTransactionTableColumns({
       id: 'occurredAt',
       header: 'Date',
       sortable: true,
+      tabularNums: true,
       cell: (row) => row.dateLabel,
     },
     {

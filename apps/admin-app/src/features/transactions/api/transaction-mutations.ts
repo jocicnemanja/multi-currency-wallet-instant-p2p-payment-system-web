@@ -2,12 +2,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApiClient } from '@repo/sdk';
 import type {
   CreateTransactionInput,
+  TransactionExportQuery,
   TransactionStatus,
   UpdateTransactionInput,
 } from '../model/transaction';
 import {
   createTransaction,
   deleteTransaction,
+  exportTransactions,
   updateTransaction,
   updateTransactionStatus,
 } from './transaction-client';
@@ -58,5 +60,12 @@ export function useDeleteTransaction() {
       queryClient.removeQueries({ queryKey: transactionKeys.detail(id) });
       return queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
     },
+  });
+}
+
+export function useExportTransactions() {
+  const client = useApiClient();
+  return useMutation({
+    mutationFn: (query: TransactionExportQuery) => exportTransactions(client, query),
   });
 }

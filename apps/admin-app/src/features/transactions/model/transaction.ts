@@ -73,6 +73,8 @@ export interface TransactionListQuery extends PageRequest {
   readonly currency?: CurrencyCode;
 }
 
+export type TransactionExportQuery = Omit<TransactionListQuery, 'page' | 'size'>;
+
 export interface CurrencyTotals {
   readonly currency: CurrencyCode;
   readonly inflow: Money;

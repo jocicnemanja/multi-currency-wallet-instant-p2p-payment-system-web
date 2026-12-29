@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, useLocation } from 'react-router';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ToastRegion } from '@repo/ui';
 import { TRANSACTION_FIXTURES } from '../features/transactions/testing/transaction-fixtures';
 import {
   resetTransactionsStore,
@@ -48,6 +49,7 @@ function renderPage(search = '') {
     <AppProviders env={ENV}>
       <MemoryRouter initialEntries={[`/transactions${search}`]}>
         <TransactionsRoute />
+        <ToastRegion />
         <CurrentSearch />
       </MemoryRouter>
     </AppProviders>,
@@ -177,5 +179,74 @@ describe('transactions route', () => {
     await screen.findByText('NTT Communications');
     await user.click(screen.getByLabelText('Select all transactions on this page'));
     expect(screen.getByRole('button', { name: /^Export CSV \(\d+\)$/ })).toBeInTheDocument();
+  });
+
+  it('exports all filtered rows via server export endpoint and copies shareable report link', async () => {
+    const capturedBlobs: Blob[] = [];
+    const createObjectURL = vi.fn((obj: Blob | MediaSource) => {
+      if (obj instanceof Blob) {
+        capturedBlobs.push(obj);
+      }
+      return 'blob:http://localhost/export';
+    });
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: createObjectURL,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      value: revokeObjectURL,
+      configurable: true,
+      writable: true,
+    });
+    const anchorClickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+
+    try {
+      const user = renderPage('?currency=USD&size=5');
+      const writeTextSpy = vi.spyOn(navigator.clipboard, 'writeText');
+      await screen.findByRole('grid', { name: 'Transactions' });
+
+      const exportButton = screen.getByRole('button', { name: 'Export CSV' });
+      await waitFor(() => expect(exportButton).toBeEnabled());
+      await user.click(exportButton);
+
+      const expectedUsdTotal = TRANSACTION_FIXTURES.filter((tx) => tx.currency === 'USD').length;
+      expect(
+        await screen.findByText(`Exported ${expectedUsdTotal} transactions`),
+      ).toBeInTheDocument();
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(anchorClickSpy).toHaveBeenCalledTimes(1);
+      expect(capturedBlobs).toHaveLength(1);
+      expect(capturedBlobs[0]!.type).toBe('text/csv;charset=utf-8;');
+      const exportedBytes = await new Promise<Uint8Array>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(capturedBlobs[0]!);
+      });
+      expect(Array.from(exportedBytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+
+      await user.click(screen.getByRole('button', { name: 'Copy report link' }));
+      expect(await screen.findByText('Report link copied to clipboard')).toBeInTheDocument();
+      expect(writeTextSpy).toHaveBeenCalledWith(
+        expect.stringContaining('/transactions?currency=USD&size=5'),
+      );
+    } finally {
+      anchorClickSpy.mockRestore();
+    }
+  });
+
+  it('resets active filters directly from the empty state CTA', async () => {
+    const user = renderPage('?search=nonexistent-reference-xyz');
+    const emptyHeading = await screen.findByRole('heading', { name: 'No matching transactions' });
+    const emptyContainer = emptyHeading.parentElement!;
+
+    await user.click(within(emptyContainer).getByRole('button', { name: 'Reset filters' }));
+
+    expect(await screen.findByText(FIRST.counterparty_name!)).toBeInTheDocument();
+    expect(screen.getByTestId('url')).toHaveTextContent('');
   });
 });

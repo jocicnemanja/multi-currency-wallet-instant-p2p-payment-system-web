@@ -19,6 +19,10 @@ export interface DataGridColumn<T, TSortKey extends string = string> {
   readonly header: ReactNode;
   readonly cell: (row: T) => ReactNode;
   readonly align?: DataGridAlign;
+  /** Formats numeric/monetary columns with `tabular-nums`, `nowrap`, and default right alignment. */
+  readonly numeric?: boolean;
+  /** Applies `font-variant-numeric: tabular-nums` without changing column alignment (e.g., dates or reference codes). */
+  readonly tabularNums?: boolean;
   readonly width?: string | number;
   readonly minWidth?: string | number;
   readonly isRowHeader?: boolean;

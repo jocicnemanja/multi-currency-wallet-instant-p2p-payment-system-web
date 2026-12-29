@@ -80,4 +80,44 @@ describe('table-params', () => {
       direction: 'desc',
     });
   });
+
+  it('falls back to defaults when URL contains disallowed filter values or sort fields', () => {
+    const raw = new URLSearchParams('sort=hackedField,asc&status=BOGUS&currency=EUR');
+    const parsed = parseTableSearchParams(raw, {
+      ...DEFAULTS,
+      allowedSortFields: ['occurredAt', 'amountMinor'],
+      allowedFilterValues: {
+        status: ['PENDING', 'POSTED'],
+        currency: ['USD', 'EUR'],
+      },
+    });
+
+    expect(parsed.sort).toEqual({ field: 'occurredAt', direction: 'desc' });
+    expect(parsed.filters).toEqual({ status: '', currency: 'EUR' });
+
+    const explicitlyUnsorted = parseTableSearchParams(new URLSearchParams('sort='), {
+      ...DEFAULTS,
+      allowedSortFields: ['occurredAt', 'amountMinor'],
+    });
+    expect(explicitlyUnsorted.sort).toBeNull();
+  });
+
+  it('preserves unmanaged query params when serializing with baseSearchParams', () => {
+    const base = new URLSearchParams('tab=audit&status=PENDING&page=2');
+    const serialized = serializeTableSearchParams(
+      {
+        page: 0,
+        size: 10,
+        sort: { field: 'occurredAt', direction: 'desc' },
+        search: '',
+        filters: { status: 'POSTED', currency: '' },
+      },
+      DEFAULTS,
+      base,
+    );
+
+    expect(serialized.get('tab')).toBe('audit');
+    expect(serialized.get('status')).toBe('POSTED');
+    expect(serialized.has('page')).toBe(false);
+  });
 });

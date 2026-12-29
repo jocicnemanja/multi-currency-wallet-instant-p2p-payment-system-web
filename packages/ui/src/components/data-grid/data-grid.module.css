@@ -179,6 +179,14 @@
   text-align: right;
 }
 
+.tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
+.numericCell {
+  white-space: nowrap;
+}
+
 .pagination {
   display: flex;
   flex-wrap: wrap;
@@ -230,54 +238,6 @@
 
 .skeletonRow:last-child {
   border-bottom: none;
-}
-
-.skeletonBar {
-  height: 16px;
-  border-radius: var(--primitive-radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--color-border-default) 25%,
-    var(--color-bg-subtle) 50%,
-    var(--color-border-default) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.2s infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-.stateBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--primitive-space-8) var(--primitive-space-4);
-  gap: var(--primitive-space-2);
-}
-
-.stateTitle {
-  margin: 0;
-  font-size: var(--primitive-text-base);
-  font-weight: 600;
-}
-
-.stateDescription {
-  margin: 0;
-  font-size: var(--primitive-text-sm);
-  color: var(--color-text-secondary);
-}
-
-.stateAction {
-  margin-top: var(--primitive-space-2);
 }
 
 .footer {

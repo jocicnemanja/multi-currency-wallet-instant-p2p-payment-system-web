@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Button } from '../button/button';
+import { EmptyState } from '../empty-state/empty-state';
+import { Skeleton } from '../skeleton/skeleton';
 import styles from './data-grid.module.css';
 
 export interface DataGridBulkActionBarProps {
@@ -18,7 +20,7 @@ export function DataGridBulkActionBar({
   }
   return (
     <div role="region" aria-label="Bulk actions" className={styles.bulkActionBar}>
-      <span>{selectedCount} selected</span>
+      <span className={styles.tabularNums}>{selectedCount} selected</span>
       <div className={styles.bulkActions}>
         {children}
         <Button variant="ghost" onPress={onClearSelection}>
@@ -45,7 +47,7 @@ export function DataGridLoadingView({
       {Array.from({ length: rows }).map((_, rowIdx) => (
         <div key={`skeleton-row-${rowIdx}`} className={styles.skeletonRow}>
           {Array.from({ length: columns }).map((__, colIdx) => (
-            <div key={`skeleton-cell-${rowIdx}-${colIdx}`} className={styles.skeletonBar} />
+            <Skeleton key={`skeleton-cell-${rowIdx}-${colIdx}`} variant="text" />
           ))}
         </div>
       ))}
@@ -64,13 +66,7 @@ export function DataGridEmptyView({
   description,
   action,
 }: DataGridEmptyViewProps): ReactElement {
-  return (
-    <div className={styles.stateBox} role="status">
-      <h3 className={styles.stateTitle}>{title}</h3>
-      {description ? <p className={styles.stateDescription}>{description}</p> : null}
-      {action ? <div className={styles.stateAction}>{action}</div> : null}
-    </div>
-  );
+  return <EmptyState role="status" title={title} description={description} action={action} />;
 }
 
 export interface DataGridErrorViewProps {
@@ -87,16 +83,17 @@ export function DataGridErrorView({
   onRetry,
 }: DataGridErrorViewProps): ReactElement {
   return (
-    <div className={styles.stateBox} role="alert">
-      <h3 className={styles.stateTitle}>{title}</h3>
-      {description ? <p className={styles.stateDescription}>{description}</p> : null}
-      {onRetry ? (
-        <div className={styles.stateAction}>
+    <EmptyState
+      role="alert"
+      title={title}
+      description={description}
+      action={
+        onRetry ? (
           <Button variant="primary" onPress={onRetry}>
             {retryLabel}
           </Button>
-        </div>
-      ) : null}
-    </div>
+        ) : undefined
+      }
+    />
   );
 }

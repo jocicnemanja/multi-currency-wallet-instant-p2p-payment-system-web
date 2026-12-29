@@ -9,6 +9,7 @@ import { resetTransactionsStore, transactionHandlers } from '../testing/transact
 import {
   createTransaction,
   deleteTransaction,
+  exportTransactions,
   getTransaction,
   listTransactions,
   updateTransaction,
@@ -56,6 +57,24 @@ describe('transaction-client', () => {
     expect(page.content.length).toBeGreaterThan(1);
     expect(page.content.every((tx) => tx.amount.currency === 'EUR')).toBe(true);
     expect(signed).toEqual([...signed].sort((a, b) => b - a));
+  });
+
+  it('exports all filtered transactions across pages without pagination truncation', async () => {
+    const firstPage = await listTransactions(client, {
+      page: 0,
+      size: 2,
+      sort: 'amountMinor,desc',
+      currency: 'USD',
+    });
+    const exported = await exportTransactions(client, {
+      sort: 'amountMinor,desc',
+      currency: 'USD',
+    });
+
+    expect(firstPage.content).toHaveLength(2);
+    expect(exported.length).toBe(firstPage.totalElements);
+    expect(exported.length).toBeGreaterThan(firstPage.content.length);
+    expect(exported.every((tx) => tx.amount.currency === 'USD')).toBe(true);
   });
 
   it('enforces idempotency: replays matching payload, rejects payload mismatch (409), and deduplicates concurrent requests', async () => {

@@ -287,4 +287,41 @@ describe('DataGrid', () => {
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('marks numeric and tabularNums columns with tabular alignment attributes', async () => {
+    const numericColumns: readonly DataGridColumn<SampleItem>[] = [
+      {
+        id: 'reference',
+        header: 'Reference',
+        isRowHeader: true,
+        tabularNums: true,
+        cell: (item) => `REF-${item.id}`,
+      },
+      {
+        id: 'amount',
+        header: 'Amount',
+        numeric: true,
+        cell: () => '$1,250.00',
+      },
+    ];
+
+    const { container } = render(
+      <DataGrid
+        aria-label="Numeric sample"
+        data={makePage({ content: [{ id: '1', name: 'Alpha' }] })}
+        columns={numericColumns}
+        getRowId={getRowId}
+      />,
+    );
+
+    const amountCell = screen.getByRole('gridcell', { name: '$1,250.00' });
+    expect(amountCell).toHaveAttribute('data-numeric', 'true');
+    expect(amountCell).toHaveAttribute('data-tabular', 'true');
+
+    const refCell = screen.getByRole('rowheader', { name: 'REF-1' });
+    expect(refCell).toHaveAttribute('data-tabular', 'true');
+    expect(refCell).not.toHaveAttribute('data-numeric');
+
+    expect((await axe(container)).violations).toEqual([]);
+  });
 });

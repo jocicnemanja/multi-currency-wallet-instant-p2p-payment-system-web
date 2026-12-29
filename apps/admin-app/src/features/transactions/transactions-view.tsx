@@ -12,7 +12,8 @@ import type { TransactionFormatOptions } from './model/transaction';
 import styles from './transactions-view.module.css';
 
 export function TransactionsView(formatOptions: TransactionFormatOptions): ReactElement {
-  const { transactions, summaries, filterBar, grid } = useTransactionList(formatOptions);
+  const { transactions, summaries, reportActions, filterBar, grid } =
+    useTransactionList(formatOptions);
   const editor = useTransactionEditor();
   const { inspect, drawer, deleteConfirm } = useTransactionDetail({
     formatOptions,
@@ -36,13 +37,25 @@ export function TransactionsView(formatOptions: TransactionFormatOptions): React
       <PageHeader
         title="Transactions"
         actions={
-          <Button variant="primary" onPress={editor.openCreate}>
-            Add transaction
-          </Button>
+          <>
+            <Button variant="ghost" onPress={reportActions.onCopyReportLink}>
+              Copy report link
+            </Button>
+            <Button
+              variant="secondary"
+              isDisabled={!reportActions.canExportFiltered || reportActions.isExporting}
+              onPress={reportActions.onExportFiltered}
+            >
+              {reportActions.isExporting ? 'Exporting…' : 'Export CSV'}
+            </Button>
+            <Button variant="primary" onPress={editor.openCreate}>
+              Add transaction
+            </Button>
+          </>
         }
       />
 
-      <TransactionKpiStrip summaries={summaries} />
+      <TransactionKpiStrip summaries={summaries} isLoading={grid.isLoading} />
       <TransactionFilterBar {...filterBar} />
 
       <DataGrid
@@ -82,6 +95,11 @@ export function TransactionsView(formatOptions: TransactionFormatOptions): React
             ? {
                 title: 'No matching transactions',
                 description: 'Try adjusting or resetting your search and filters.',
+                action: (
+                  <Button variant="secondary" onPress={filterBar.onReset}>
+                    Reset filters
+                  </Button>
+                ),
               }
             : {
                 title: 'No transactions yet',

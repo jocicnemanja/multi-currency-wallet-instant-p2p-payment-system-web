@@ -1,7 +1,7 @@
 import type { Preview } from '@storybook/react-vite';
-import '../src/styles/fonts.css';
-import '../src/styles/tokens.css';
-import '../src/styles/reset.css';
+import '@repo/ui/styles/fonts.css';
+import '@repo/ui/styles/tokens.css';
+import '@repo/ui/styles/reset.css';
 
 const preview: Preview = {
   globalTypes: {
@@ -25,6 +25,8 @@ const preview: Preview = {
     (Story, context) => {
       const theme = context.globals.theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', theme);
+      document.body.style.backgroundColor = 'var(--color-bg-canvas)';
+      document.body.style.color = 'var(--color-text-primary)';
       return Story();
     },
   ],

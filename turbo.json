@@ -6,6 +6,10 @@
       "dependsOn": ["^build", "typecheck"],
       "outputs": ["dist/**"]
     },
+    "build-storybook": {
+      "dependsOn": ["^build", "typecheck"],
+      "outputs": ["storybook-static/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

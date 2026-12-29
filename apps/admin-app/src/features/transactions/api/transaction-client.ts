@@ -7,6 +7,7 @@ import {
 import type {
   CreateTransactionInput,
   Transaction,
+  TransactionExportQuery,
   TransactionListQuery,
   TransactionStatus,
   UpdateTransactionInput,
@@ -35,6 +36,18 @@ export async function listTransactions(
     params: { ...query },
   });
   return mapPageResponse(page, transactionAdapter.fromDto);
+}
+
+export async function exportTransactions(
+  client: HttpClient,
+  query: TransactionExportQuery,
+  signal?: AbortSignal,
+): Promise<readonly Transaction[]> {
+  const dtos = await client.get<readonly TransactionDto[]>(`${BASE_PATH}/export`, {
+    signal,
+    params: { ...query },
+  });
+  return dtos.map(transactionAdapter.fromDto);
 }
 
 export async function getTransaction(

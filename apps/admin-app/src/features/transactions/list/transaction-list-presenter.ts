@@ -33,6 +33,13 @@ export const DEFAULT_TRANSACTION_FILTERS: TransactionFilterCriteria = {
   currency: '',
 };
 
+export const ALLOWED_TRANSACTION_FILTER_VALUES = {
+  status: TRANSACTION_STATUSES,
+  direction: TRANSACTION_DIRECTIONS,
+  category: TRANSACTION_CATEGORIES,
+  currency: SUPPORTED_CURRENCIES,
+} as const;
+
 /** Pre-formatted row view-model strictly scoped to DataGrid columns. */
 export interface TransactionRowView {
   readonly id: string;

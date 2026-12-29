@@ -19,6 +19,7 @@ interface IdempotencyRecord {
 }
 
 const COLLECTION = '*/v1/transactions';
+const EXPORT = '*/v1/transactions/export';
 const ITEM = '*/v1/transactions/:id';
 
 let store: TransactionDto[] = [...TRANSACTION_FIXTURES];
@@ -110,6 +111,15 @@ export const transactionHandlers = [
       params.get('sort'),
     );
     return HttpResponse.json(buildPageResponse({ items, page, size, sorted }));
+  }),
+
+  http.get(EXPORT, ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    const { items } = sortDtos(
+      store.filter((dto) => matchesFilters(dto, params)),
+      params.get('sort'),
+    );
+    return HttpResponse.json(items);
   }),
 
   http.get(ITEM, ({ params }) => {

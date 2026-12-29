@@ -1,4 +1,5 @@
 import { formatMinorToMajorString } from '@repo/money';
+import { serializeCsv } from '@repo/platform';
 import type { Transaction } from '../model/transaction';
 
 const CSV_HEADER = [
@@ -14,26 +15,31 @@ const CSV_HEADER = [
   'occurredAt',
 ] as const;
 
-function escapeCsvCell(raw: string): string {
-  return /[",\r\n]/.test(raw) ? `"${raw.replace(/"/g, '""')}"` : raw;
+export interface TransactionsCsvFilenameOptions {
+  readonly filtered?: boolean;
+  readonly now?: Date;
+}
+
+export function buildTransactionsCsvFilename({
+  filtered = false,
+  now = new Date(),
+}: TransactionsCsvFilenameOptions = {}): string {
+  const suffix = filtered ? 'filtered-' : '';
+  return `transactions-${suffix}${now.toISOString().slice(0, 10)}.csv`;
 }
 
 export function formatTransactionsCsv(transactions: readonly Transaction[]): string {
-  const rows = transactions.map((tx) =>
-    [
-      tx.id,
-      tx.referenceCode,
-      tx.description,
-      tx.counterpartyName ?? '',
-      tx.direction,
-      formatMinorToMajorString(tx.amount),
-      tx.amount.currency,
-      tx.status,
-      tx.category,
-      tx.occurredAt,
-    ]
-      .map(escapeCsvCell)
-      .join(','),
-  );
-  return [CSV_HEADER.join(','), ...rows].join('\n');
+  const rows = transactions.map((tx) => [
+    tx.id,
+    tx.referenceCode,
+    tx.description,
+    tx.counterpartyName ?? '',
+    tx.direction,
+    formatMinorToMajorString(tx.amount),
+    tx.amount.currency,
+    tx.status,
+    tx.category,
+    tx.occurredAt,
+  ]);
+  return serializeCsv(CSV_HEADER, rows);
 }

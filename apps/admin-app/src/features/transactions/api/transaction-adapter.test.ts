@@ -60,7 +60,7 @@ describe('transactionAdapter', () => {
 });
 
 describe('toTransactionListQuery', () => {
-  it('drops URL filter values outside the allowed sets', () => {
+  it('drops URL filter values and sort fields outside the allowed sets', () => {
     const query = toTransactionListQuery({
       page: 0,
       size: 10,
@@ -70,5 +70,14 @@ describe('toTransactionListQuery', () => {
     });
     expect(query).toMatchObject({ sort: 'amountMinor,desc', search: 'cloud', currency: 'EUR' });
     expect(query.status).toBeUndefined();
+
+    const invalidSortQuery = toTransactionListQuery({
+      page: 0,
+      size: 10,
+      sort: { field: 'hackedField' as never, direction: 'asc' },
+      search: '',
+      filters: EMPTY_FILTERS,
+    });
+    expect(invalidSortQuery.sort).toBeUndefined();
   });
 });

@@ -44,7 +44,13 @@ interface ResolvedDataGridState {
   readonly hasRefetchError: boolean;
 }
 
-function getAlignClass(align: DataGridAlign | undefined): string | undefined {
+function getColumnAlign<T, TSortKey extends string>(
+  column: DataGridColumn<T, TSortKey>,
+): DataGridAlign {
+  return column.align ?? (column.numeric ? 'right' : 'left');
+}
+
+function getAlignClass(align: DataGridAlign): string | undefined {
   if (align === 'right') {
     return styles.alignRight;
   }
@@ -300,7 +306,7 @@ export function DataGrid<T, TSortKey extends string = string>({
                     className={[
                       styles.column,
                       column.sortable ? styles.columnSortable : undefined,
-                      getAlignClass(column.align),
+                      getAlignClass(getColumnAlign(column)),
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -355,7 +361,14 @@ export function DataGrid<T, TSortKey extends string = string>({
                     {columns.map((column) => (
                       <AriaCell
                         key={column.id}
-                        className={[styles.cell, getAlignClass(column.align)]
+                        data-numeric={column.numeric || undefined}
+                        data-tabular={column.numeric || column.tabularNums || undefined}
+                        className={[
+                          styles.cell,
+                          getAlignClass(getColumnAlign(column)),
+                          column.numeric ? styles.numericCell : undefined,
+                          column.numeric || column.tabularNums ? styles.tabularNums : undefined,
+                        ]
                           .filter(Boolean)
                           .join(' ')}
                       >

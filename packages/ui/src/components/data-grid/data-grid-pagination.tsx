@@ -21,7 +21,7 @@ export function DataGridPaginationBar({
 
   return (
     <nav className={styles.pagination} aria-label="Table pagination">
-      <span className={styles.paginationSummary}>
+      <span className={[styles.paginationSummary, styles.tabularNums].filter(Boolean).join(' ')}>
         {state.totalItems > 0
           ? `Showing ${state.startIndex}–${state.endIndex} of ${state.totalItems}`
           : '0 results'}
@@ -49,7 +49,7 @@ export function DataGridPaginationBar({
         >
           Previous
         </Button>
-        <span aria-current="page">
+        <span aria-current="page" className={styles.tabularNums}>
           Page {displayPage} of {state.totalPages}
         </span>
         <Button

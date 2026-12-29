@@ -1,0 +1,46 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--color-border-default) 25%,
+    var(--color-bg-subtle) 50%,
+    var(--color-border-default) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.2s ease-in-out infinite;
+}
+
+.text {
+  height: 1rem;
+  width: 100%;
+  border-radius: var(--primitive-radius-sm);
+}
+
+.rect {
+  height: 2.5rem;
+  width: 100%;
+  border-radius: var(--primitive-radius-md);
+}
+
+.circle {
+  height: 2.5rem;
+  width: 2.5rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--color-border-default);
+  }
+}

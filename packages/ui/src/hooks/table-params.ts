@@ -7,6 +7,10 @@ export interface SortState<TSortKey extends string = string> {
 
 export type FilterValues = Readonly<Record<string, string>>;
 
+export type AllowedFilterValues<TFilters extends FilterValues> = Partial<{
+  readonly [K in keyof TFilters]: readonly TFilters[K][];
+}>;
+
 export interface TableQueryParams<
   TFilters extends FilterValues = FilterValues,
   TSortKey extends string = string,
@@ -26,7 +30,9 @@ export interface TableParamsDefaults<
   readonly size: number;
   readonly allowedPageSizes: readonly number[];
   readonly sort: SortState<TSortKey> | null;
+  readonly allowedSortFields?: readonly TSortKey[];
   readonly filters: TFilters;
+  readonly allowedFilterValues?: AllowedFilterValues<TFilters>;
 }
 
 export const DEFAULT_PAGE_SIZES = [5, 10, 20, 50] as const;
@@ -90,19 +96,57 @@ export function parseTableSearchParams<
   const size = defaults.allowedPageSizes.includes(parsedSize) ? parsedSize : defaults.size;
 
   const rawSort = searchParams.get('sort');
-  const sort = rawSort !== null ? parseSortParam<TSortKey>(rawSort) : defaults.sort;
+  let sort: SortState<TSortKey> | null;
+  if (rawSort === null) {
+    sort = defaults.sort;
+  } else if (rawSort === '') {
+    sort = null;
+  } else {
+    const parsedSort = parseSortParam<TSortKey>(rawSort);
+    if (!parsedSort) {
+      sort = defaults.sort;
+    } else if (
+      defaults.allowedSortFields &&
+      !defaults.allowedSortFields.includes(parsedSort.field)
+    ) {
+      sort = defaults.sort;
+    } else {
+      sort = parsedSort;
+    }
+  }
 
   const search = searchParams.get('search') ?? '';
 
   const filters: Record<string, string> = { ...defaults.filters };
-  for (const key of Object.keys(defaults.filters)) {
+  for (const key of Object.keys(defaults.filters) as Array<keyof TFilters & string>) {
     const rawValue = searchParams.get(key);
     if (rawValue !== null) {
-      filters[key] = rawValue;
+      const allowed = defaults.allowedFilterValues?.[key] as readonly string[] | undefined;
+      if (!allowed || rawValue === defaults.filters[key] || allowed.includes(rawValue)) {
+        filters[key] = rawValue;
+      }
     }
   }
 
   return { page, size, sort, search, filters: filters as TFilters };
+}
+
+export function clearManagedTableSearchParams<
+  TFilters extends FilterValues,
+  TSortKey extends string = string,
+>(
+  baseSearchParams: URLSearchParams,
+  defaults: Pick<TableParamsDefaults<TFilters, TSortKey>, 'filters'>,
+): URLSearchParams {
+  const next = new URLSearchParams(baseSearchParams);
+  next.delete('page');
+  next.delete('size');
+  next.delete('sort');
+  next.delete('search');
+  for (const key of Object.keys(defaults.filters)) {
+    next.delete(key);
+  }
+  return next;
 }
 
 export function serializeTableSearchParams<
@@ -111,8 +155,11 @@ export function serializeTableSearchParams<
 >(
   params: TableQueryParams<TFilters, TSortKey>,
   defaults: TableParamsDefaults<TFilters, TSortKey>,
+  baseSearchParams?: URLSearchParams,
 ): URLSearchParams {
-  const next = new URLSearchParams();
+  const next = baseSearchParams
+    ? clearManagedTableSearchParams(baseSearchParams, defaults)
+    : new URLSearchParams();
 
   if (params.page !== defaults.page && params.page > 0) {
     next.set('page', String(params.page));

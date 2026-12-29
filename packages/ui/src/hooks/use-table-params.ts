@@ -2,9 +2,11 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   DEFAULT_PAGE_SIZES,
+  clearManagedTableSearchParams,
   getNextSortState,
   parseTableSearchParams,
   serializeTableSearchParams,
+  type AllowedFilterValues,
   type FilterValues,
   type SortState,
   type TableParamsDefaults,
@@ -19,7 +21,9 @@ export interface UseTableParamsOptions<
   readonly defaultSize?: number;
   readonly allowedPageSizes?: readonly number[];
   readonly defaultSort?: SortState<TSortKey> | null;
+  readonly allowedSortFields?: readonly TSortKey[];
   readonly defaultFilters: TFilters;
+  readonly allowedFilterValues?: AllowedFilterValues<TFilters>;
 }
 
 export interface UseTableParamsResult<
@@ -47,14 +51,18 @@ export function useTableParams<TFilters extends FilterValues, TSortKey extends s
       size: options.defaultSize ?? 10,
       allowedPageSizes: options.allowedPageSizes ?? DEFAULT_PAGE_SIZES,
       sort: options.defaultSort ?? null,
+      allowedSortFields: options.allowedSortFields,
       filters: options.defaultFilters,
+      allowedFilterValues: options.allowedFilterValues,
     }),
     [
       options.defaultPage,
       options.defaultSize,
       options.allowedPageSizes,
       options.defaultSort,
+      options.allowedSortFields,
       options.defaultFilters,
+      options.allowedFilterValues,
     ],
   );
 
@@ -74,7 +82,7 @@ export function useTableParams<TFilters extends FilterValues, TSortKey extends s
         (prev) => {
           const current = parseTableSearchParams(prev, defaults);
           const nextState = updater(current);
-          return serializeTableSearchParams(nextState, defaults);
+          return serializeTableSearchParams(nextState, defaults, prev);
         },
         { replace },
       );
@@ -126,8 +134,8 @@ export function useTableParams<TFilters extends FilterValues, TSortKey extends s
   );
 
   const resetAll = useCallback(() => {
-    setSearchParams(new URLSearchParams(), { replace: true });
-  }, [setSearchParams]);
+    setSearchParams((prev) => clearManagedTableSearchParams(prev, defaults), { replace: true });
+  }, [defaults, setSearchParams]);
 
   const hasActiveFilters = useMemo(() => {
     if (params.search.trim().length > 0) {

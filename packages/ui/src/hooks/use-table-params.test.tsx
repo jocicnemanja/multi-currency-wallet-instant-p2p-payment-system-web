@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { useTableParams } from './use-table-params';
 
@@ -43,5 +43,47 @@ describe('useTableParams', () => {
 
     expect(result.current.hasActiveFilters).toBe(false);
     expect(result.current.params.filters).toEqual({ status: '', currency: '' });
+  });
+
+  it('sanitizes invalid URL filters/sort and preserves unmanaged query parameters on update and reset', () => {
+    const { result } = renderHook(
+      () => ({
+        table: useTableParams({
+          defaultPage: 0,
+          defaultSize: 10,
+          defaultSort: { field: 'occurredAt', direction: 'desc' },
+          allowedSortFields: ['occurredAt', 'amountMinor'],
+          defaultFilters: { status: '', currency: '' },
+          allowedFilterValues: {
+            status: ['PENDING', 'POSTED'],
+            currency: ['USD', 'EUR'],
+          },
+        }),
+        location: useLocation(),
+      }),
+      {
+        wrapper: createWrapper(
+          '/transactions?tab=audit&status=INVALID&sort=hacked,asc&currency=EUR',
+        ),
+      },
+    );
+
+    expect(result.current.table.params.filters).toEqual({ status: '', currency: 'EUR' });
+    expect(result.current.table.params.sort).toEqual({ field: 'occurredAt', direction: 'desc' });
+    expect(result.current.table.hasActiveFilters).toBe(true);
+
+    act(() => {
+      result.current.table.setFilter('status', 'POSTED');
+    });
+
+    expect(result.current.location.search).toContain('tab=audit');
+    expect(result.current.location.search).toContain('status=POSTED');
+
+    act(() => {
+      result.current.table.resetAll();
+    });
+
+    expect(result.current.location.search).toBe('?tab=audit');
+    expect(result.current.table.hasActiveFilters).toBe(false);
   });
 });
