@@ -67,3 +67,16 @@ export const boundariesConfig = {
     ],
   },
 };
+
+export const appConfigFilesBoundaries = {
+  files: ['apps/*/*.config.{ts,mjs}'],
+  rules: {
+    'boundaries/element-types': [
+      'error',
+      {
+        default: 'disallow',
+        rules: [{ from: 'app', allow: ['config'] }],
+      },
+    ],
+  },
+};

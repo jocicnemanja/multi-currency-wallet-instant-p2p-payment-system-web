@@ -23,8 +23,12 @@ function resolveWorkspacePackage(pkgName, subpath) {
     const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
     const exportKey = subpath ? `./${subpath}` : '.';
     const exportTarget = pkgJson.exports?.[exportKey];
-    if (typeof exportTarget === 'string') {
-      return path.resolve(pkgDir, exportTarget);
+    const targetPath =
+      typeof exportTarget === 'string'
+        ? exportTarget
+        : (exportTarget?.default ?? exportTarget?.import);
+    if (typeof targetPath === 'string') {
+      return path.resolve(pkgDir, targetPath);
     }
   }
   return subpath ? path.join(pkgDir, 'src', subpath) : path.join(pkgDir, 'src/index.ts');

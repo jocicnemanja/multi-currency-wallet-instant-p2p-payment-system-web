@@ -42,7 +42,7 @@ multi-currency-wallet-instant-p2p-payment-system-web/
 │   ├── platform/           # @repo/platform   — AppError, allowlist-redacting Logger, dates, env, file & URL helpers
 │   ├── sdk/                # @repo/sdk        — Idempotency-safe HttpClient, ApiError, RetryPolicy, pagination, ApiClientProvider
 │   ├── ui/                 # @repo/ui         — Design tokens, React Aria primitives, DataGrid & URL table state
-│   └── config/             # @repo/config     — Shared ESLint boundaries, Prettier & tsconfig presets
+│   └── config/             # @repo/config     — Shared ESLint boundaries, Prettier, tsconfig & Vite presets
 │
 ├── pnpm-workspace.yaml     # Workspace globs + centralized dependency version catalog
 ├── turbo.json              # Dependency-aware build, typecheck, lint & test task graph
@@ -58,7 +58,7 @@ multi-currency-wallet-instant-p2p-payment-system-web/
 | `@repo/platform` | None (leaf) | `AppError` taxonomy, PII/PCI allowlist-redacting `Logger`, typed `parseAppEnv`, UTC date formatting, URL search-param & file download helpers |
 | `@repo/sdk` | `@repo/platform` | `HttpClient` with idempotency-safe transient retries (`GET` + `Idempotency-Key` mutations only), `ApiError`, `PageResponse<T>`, `ApiClientProvider` |
 | `@repo/ui` | None (leaf) | Design tokens, accessible React Aria primitives (`Button`, `Card`, `Dialog`, `Drawer`, `DataGrid`, `AppShell`, `ToastRegion`), `useTableParams` |
-| `@repo/config` | Dev-only | Centralized `eslint-plugin-boundaries` DAG rules, capability-slice lint rules, Prettier config, and strict TypeScript `tsconfig` presets |
+| `@repo/config` | Dev-only | Centralized `eslint-plugin-boundaries` DAG rules, capability-slice lint rules, Prettier config, strict TypeScript `tsconfig` presets, and shared React Vite build/chunking preset (`@repo/config/vite`) |
 
 All third-party dependency versions across `apps/*` and `packages/*` are declared once in `pnpm-workspace.yaml` under `catalog:` and consumed via `"catalog:"` protocol specifiers so React, Router, TanStack Query, and React Aria never diverge across workspace boundaries.
 

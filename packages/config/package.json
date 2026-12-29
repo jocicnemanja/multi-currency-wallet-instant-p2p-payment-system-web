@@ -10,17 +10,27 @@
     "./prettier": "./prettier/index.cjs",
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/library.json": "./tsconfig/library.json",
-    "./tsconfig/react-app.json": "./tsconfig/react-app.json"
+    "./tsconfig/react-app.json": "./tsconfig/react-app.json",
+    "./vite": {
+      "types": "./vite/react-app.d.mts",
+      "default": "./vite/react-app.mjs"
+    }
   },
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run --environment node"
   },
   "dependencies": {
     "@eslint/js": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-boundaries": "catalog:",
     "eslint-plugin-jsx-a11y": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
-    "typescript-eslint": "catalog:"
+    "typescript-eslint": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
   }
 }

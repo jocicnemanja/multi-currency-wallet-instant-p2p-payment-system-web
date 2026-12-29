@@ -28,7 +28,7 @@ We standardize on **React Router Data-Router `lazy` route modules** paired with 
 
 ```text
 apps/<app>/
-├── vite.config.ts                          # Deterministic vendor manualChunks (vendor-react, vendor-query, vendor-aria)
+├── vite.config.ts                          # Consumes shared @repo/config/vite preset (vendor-react, vendor-query, vendor-aria)
 └── src/
     ├── main.tsx                            # DEV-gated await import('./mocks/browser') before app mount
     ├── providers/
@@ -116,7 +116,7 @@ Development utilities are strictly isolated behind `import.meta.env.DEV` dynamic
 - **TanStack Query Devtools (`src/providers/app-providers.tsx`):** Guarded via `import.meta.env.DEV ? lazy(() => import('@tanstack/react-query-devtools')...) : null` inside `<Suspense fallback={null}>`.
 
 #### E. Deterministic Vendor Chunking & ESLint Boundary Alignment
-`vite.config.ts` partitions third-party runtime dependencies into stable `manualChunks` groups while leaving feature chunks to Rollup's natural dynamic-import graph:
+`@repo/config/vite` (`createReactViteConfig`, consumed by every `apps/*/vite.config.ts`) partitions third-party runtime dependencies into stable `manualChunks` groups while leaving feature chunks to Rollup's natural dynamic-import graph:
 
 | Chunk | Included Packages | Caching Rationale |
 | :--- | :--- | :--- |
@@ -150,4 +150,4 @@ Because ADR 0002 forbids cross-feature imports and `@repo/config` configures `es
 
 ### Trade-offs / Constraints
 - **Rolling-deploy asset retention:** Alongside `RouteErrorBoundary` recovery, CDN/static hosting should retain the previous deployment's immutable `/assets/*` files during rollout windows to minimize reload prompts for active operator tabs.
-- **Progressive parity across apps:** As `apps/web` expands beyond its initial lazy `dashboard-route`, it should adopt the full `app-routes.tsx` + `route-modules.ts` + `isChunkLoadError` + `manualChunks` setup established in `apps/admin-app`.
+- **Progressive parity across apps:** Both `apps/admin-app` and `apps/web` share deterministic vendor chunking via `@repo/config/vite`; as `apps/web` expands beyond its initial lazy `dashboard-route`, it should adopt the full `app-routes.tsx` + `route-modules.ts` + `isChunkLoadError` setup established in `apps/admin-app`.

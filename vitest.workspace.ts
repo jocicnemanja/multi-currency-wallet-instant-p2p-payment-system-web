@@ -6,6 +6,7 @@ export default defineWorkspace([
       name: 'unit-node',
       environment: 'node',
       include: [
+        'packages/config/**/*.test.ts',
         'packages/money/src/**/*.test.ts',
         'packages/platform/src/**/*.test.ts',
         'packages/sdk/src/**/*.test.ts',

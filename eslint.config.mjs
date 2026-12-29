@@ -6,7 +6,10 @@ import {
   pureModelConfig,
   reactAriaRestriction,
 } from '@repo/config/eslint/base';
-import { boundariesConfig } from '@repo/config/eslint/boundaries';
+import {
+  appConfigFilesBoundaries,
+  boundariesConfig,
+} from '@repo/config/eslint/boundaries';
 import { reactConfig } from '@repo/config/eslint/react';
 
 export default [
@@ -23,6 +26,7 @@ export default [
   },
   ...baseConfig,
   boundariesConfig,
+  appConfigFilesBoundaries,
   reactAriaRestriction,
   pureComponentsConfig,
   pureModelConfig,
