@@ -2,7 +2,7 @@ import { Navigate, type RouteObject } from 'react-router';
 import { RootLayout } from '../layouts/root-layout';
 import { RouteErrorBoundary } from './route-error-boundary';
 import { RouteLoadingFallback } from './route-loading-fallback';
-import { loadOverviewRoute, loadTransactionsRoute } from './route-modules';
+import { loadOverviewRoute, loadTransactionsRoute, loadWalletsRoute } from './route-modules';
 
 export const appRoutes: RouteObject[] = [
   {
@@ -23,6 +23,11 @@ export const appRoutes: RouteObject[] = [
       {
         path: 'transactions',
         lazy: loadTransactionsRoute,
+        errorElement: <RouteErrorBoundary />,
+      },
+      {
+        path: 'wallets',
+        lazy: loadWalletsRoute,
         errorElement: <RouteErrorBoundary />,
       },
       {

@@ -9,12 +9,16 @@ import {
   resetTransactionsStore,
   transactionHandlers,
 } from '../features/transactions/testing/transaction-handlers';
+import {
+  resetWalletsStore,
+  walletHandlers,
+} from '../features/wallets/testing/wallet-handlers';
 import { AppProviders } from '../providers/app-providers';
 import { appRoutes } from './app-routes';
 import { RouteErrorBoundary, isChunkLoadError } from './route-error-boundary';
 import { RouteLoadingFallback } from './route-loading-fallback';
 
-const server = setupServer(...transactionHandlers);
+const server = setupServer(...transactionHandlers, ...walletHandlers);
 const OriginalRequest = globalThis.Request;
 const ENV = {
   apiBaseUrl: 'http://localhost/api',
@@ -54,6 +58,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   resetTransactionsStore();
+  resetWalletsStore();
 });
 afterAll(() => {
   server.close();
@@ -86,6 +91,28 @@ describe('admin router code splitting', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('navigates lazily to the wallets route via the shell nav link', async () => {
+    const user = userEvent.setup({ delay: null });
+    const memoryRouter = createMemoryRouter(appRoutes, { initialEntries: ['/overview'] });
+
+    render(
+      <AppProviders env={ENV}>
+        <RouterProvider router={memoryRouter} />
+      </AppProviders>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Overview' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Wallets' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Wallets' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Wallets' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('detects dynamic import chunk load failures and renders an update prompt', async () => {
