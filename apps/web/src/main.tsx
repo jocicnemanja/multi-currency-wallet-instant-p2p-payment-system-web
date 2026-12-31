@@ -10,7 +10,11 @@ import { AppProviders } from './providers/app-providers';
 async function bootstrap(): Promise<void> {
   const env = parseEnv(import.meta.env);
 
-  if (import.meta.env.DEV && env.enableMocks) {
+  const shouldStartMocks =
+    (import.meta.env.DEV && env.enableMocks) ||
+    import.meta.env.VITE_ENABLE_MOCKS === 'true';
+
+  if (shouldStartMocks) {
     const { worker } = await import('./mocks/browser');
     await worker.start({ onUnhandledRequest: 'bypass' });
   }

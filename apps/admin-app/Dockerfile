@@ -29,8 +29,9 @@ ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
 RUN pnpm turbo run build --filter=@repo/admin-app
 
 FROM caddy:2-alpine AS runtime
+ARG VITE_ENABLE_MOCKS=false
 COPY apps/admin-app/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/apps/admin-app/dist /srv
-RUN rm -f /srv/mockServiceWorker.js
+RUN if [ "$VITE_ENABLE_MOCKS" != "true" ]; then rm -f /srv/mockServiceWorker.js; fi
 
 EXPOSE 8080
