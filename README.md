@@ -11,19 +11,19 @@ Customer wallets (`@repo/web`) and back-office operations (`@repo/admin-app`) re
 - **Isolated business features:** Shared packages stay 100% entity-agnostic. Every business domain (`transactions`, future `payouts`, `wallets`, `settlements`) lives inside `apps/*/src/features/<features>/` so customer UX and back-office workflows evolve independently.
 - **Atomic verification & enforced boundaries:** A single `pnpm` `catalog:`, Turborepo task pipeline, and `@repo/config` ESLint boundary graph typecheck, lint, and test cross-package changes across all apps and packages in one pass.
 
-See [ADR 0001: Monorepo Architecture](./docs/adr/0001-monorepo-architecture.md), [ADR 0002: Vertical Capability-Slice Feature Structure](./docs/adr/0002-vertical-capability-slice-feature-structure.md), and [ADR 0003: Route-Level Lazy Loading & Bundle Splitting](./docs/adr/0003-route-level-lazy-loading-and-code-splitting.md) for full architectural decisions.
+See [ADR 0001: Monorepo Architecture](./docs/adr/0001-monorepo-architecture.md), [ADR 0002: Vertical Capability-Slice Feature Structure](./docs/adr/0002-vertical-capability-slice-feature-structure.md), [ADR 0003: Route-Level Lazy Loading & Bundle Splitting](./docs/adr/0003-route-level-lazy-loading-and-code-splitting.md), [ADR 0004: Multi-Model AI Feature Development Workflow](./docs/adr/0004-multi-model-ai-feature-development-workflow.md), and [ADR 0005: CI/CD Pipeline, Two-Environment Topology & Railway Static SPA Deployment](./docs/adr/0005-ci-cd-railway-environments-and-spa-deployment.md) for full architectural decisions.
 
 ## Packages & Apps
 
-| Package           | Path                | Responsibility                                                                                                                            |
-| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `@repo/web`       | `apps/web`          | Customer wallet SPA                                                                                                                       |
-| `@repo/admin-app` | `apps/admin-app`    | Back-office admin SPA: transaction CRUD, guarded status transitions, bulk CSV export                                                      |
-| `@repo/money`     | `packages/money`    | Zero-dependency financial kernel: integer minor-unit `Money`, ISO 4217 exponents (`0`, `2`, `3`), allocation, rate math, FX conversion    |
-| `@repo/platform`  | `packages/platform` | Runtime infrastructure: `AppError`, allowlist-redacting `Logger` (PII/PCI safe), dates, typed `parseAppEnv`, URL params, file downloads   |
-| `@repo/sdk`       | `packages/sdk`      | Entity-agnostic fintech transport SDK: idempotency-safe `HttpClient`, `ApiError`, `RetryPolicy`, `PageResponse<T>`, `ApiClientProvider`   |
-| `@repo/ui`        | `packages/ui`       | Zero-internal-dep design system: tokens, accessible React Aria primitives (`DataGrid`, `Dialog`, `Drawer`), `Tone`, and `useTableParams`  |
-| `@repo/config`    | `packages/config`   | Shared ESLint (DAG boundaries, capability-slice & pure-model enforcement), Prettier, and `tsconfig` presets                               |
+| Package           | Path                | Responsibility                                                                                                                           |
+| ----------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `@repo/web`       | `apps/web`          | Customer wallet SPA                                                                                                                      |
+| `@repo/admin-app` | `apps/admin-app`    | Back-office admin SPA: transaction CRUD, guarded status transitions, bulk CSV export                                                     |
+| `@repo/money`     | `packages/money`    | Zero-dependency financial kernel: integer minor-unit `Money`, ISO 4217 exponents (`0`, `2`, `3`), allocation, rate math, FX conversion   |
+| `@repo/platform`  | `packages/platform` | Runtime infrastructure: `AppError`, allowlist-redacting `Logger` (PII/PCI safe), dates, typed `parseAppEnv`, URL params, file downloads  |
+| `@repo/sdk`       | `packages/sdk`      | Entity-agnostic fintech transport SDK: idempotency-safe `HttpClient`, `ApiError`, `RetryPolicy`, `PageResponse<T>`, `ApiClientProvider`  |
+| `@repo/ui`        | `packages/ui`       | Zero-internal-dep design system: tokens, accessible React Aria primitives (`DataGrid`, `Dialog`, `Drawer`), `Tone`, and `useTableParams` |
+| `@repo/config`    | `packages/config`   | Shared ESLint (DAG boundaries, capability-slice & pure-model enforcement), Prettier, and `tsconfig` presets                              |
 
 Packages stay strictly entity-agnostic. Anything that knows about a business entity (`transactions`, `payouts`, etc.) lives in `apps/*/src/features/<features>/`.
 

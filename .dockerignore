@@ -1,0 +1,16 @@
+.git
+.github
+.githooks
+.agents
+.turbo
+.vscode
+docs
+node_modules
+**/node_modules
+**/dist
+**/coverage
+**/storybook-static
+*.log
+.env
+.env.*
+!.env.example
