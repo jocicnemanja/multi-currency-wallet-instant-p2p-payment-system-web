@@ -1,0 +1,200 @@
+name: Carbon Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+concurrency:
+  group: carbon-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate:
+    name: Check critical paths or label
+    # Skip external fork PRs that do not have access to repository secrets
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.decide.outputs.should_run }}
+      matched_areas: ${{ steps.decide.outputs.matched_areas }}
+    steps:
+      - name: Check critical paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          list-files: none
+          filters: |
+            money:
+              - 'packages/money/**'
+            sdk:
+              - 'packages/sdk/**'
+            transactions:
+              - 'apps/**/transactions/**'
+            payments:
+              - 'apps/**/payments/**'
+            auth:
+              - 'apps/**/auth/**'
+            state:
+              - 'apps/**/providers/**'
+              - 'apps/**/store/**'
+              - 'apps/**/state/**'
+            platform:
+              - 'packages/platform/src/env/**'
+              - 'packages/platform/src/telemetry/**'
+
+      - name: Decide whether to run Carbon review
+        id: decide
+        shell: bash
+        env:
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'carbon-review') }}
+          MATCHED_CHANGES: ${{ steps.filter.outputs.changes }}
+        run: |
+          areas=$(echo "$MATCHED_CHANGES" | jq -r 'join(", ")')
+          if [ "$HAS_LABEL" = "true" ]; then
+            if [ -n "$areas" ]; then
+              areas="label:carbon-review, $areas"
+            else
+              areas="label:carbon-review"
+            fi
+          fi
+
+          if [ "$HAS_LABEL" = "true" ] || [ -n "$areas" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "matched_areas=$areas" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "matched_areas=" >> "$GITHUB_OUTPUT"
+          fi
+
+  review:
+    name: Run Carbon Review
+    needs: gate
+    if: needs.gate.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CARBON_MODEL: ${{ vars.CARBON_REVIEW_MODEL || 'gemini-4-carbon-high' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Antigravity CLI
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare PR diff
+        id: diff
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --stat "${BASE_SHA}...${HEAD_SHA}" > /tmp/pr-diff-stat.txt
+          git diff "${BASE_SHA}...${HEAD_SHA}" -- \
+            ':!pnpm-lock.yaml' \
+            ':!**/storybook-static/**' \
+            ':!**/*.snap' > /tmp/pr-diff.patch
+
+          # Cap diff size to avoid exceeding context limits on massive PRs
+          head -c 120000 /tmp/pr-diff.patch > /tmp/pr-diff-capped.patch
+
+      - name: Run Gemini Carbon review
+        id: agy_review
+        shell: bash
+        env:
+          # Auth: set GEMINI_API_KEY in GitHub Actions secrets.
+          # If using Google Cloud ADC / Workload Identity Federation instead,
+          # authenticate via google-github-actions/auth@v2 and set AGY_ADC_AUTH: "true".
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MATCHED_AREAS: ${{ needs.gate.outputs.matched_areas }}
+        run: |
+          cat <<'EOF' > /tmp/review-prompt.md
+          You are performing an automated pull request code review for the
+          `multi-currency-wallet-instant-p2p-payment-system-web` monorepo.
+
+          Matched trigger areas: ${MATCHED_AREAS}
+
+          Inspect `/tmp/pr-diff-stat.txt` and `/tmp/pr-diff-capped.patch` (and read
+          full files in the workspace when surrounding context is needed).
+
+          Focus strictly on high-signal issues:
+          1. Money & Precision (`packages/money`, Dinero.js): floating-point math,
+             minor-unit/exponent bugs, rounding/allocation errors, currency mismatches.
+          2. Idempotency & Network (`packages/sdk`): missing idempotency keys on
+             mutating requests, unsafe retries, swallowed timeout/unknown outcomes.
+          3. Transactions, Payments & State (`apps/**`): double-submit risks, race
+             conditions, stale state/cache invalidation, broken URL/filter sync.
+          4. Security & PII (`auth`, `env`, `telemetry`): PII/tokens/secrets in logs
+             or telemetry, broken auth guards, unsafe error handling.
+          5. Missing tests for critical edge cases.
+
+          Output Markdown ONLY with:
+          - **Verdict**: `Approve` | `Comment` | `Request Changes`
+          - **Summary** (2-3 bullets)
+          - **Findings** grouped by `Blocker`, `High`, `Medium`, `Low` with `file:line`,
+            explanation, and concrete fix. If no meaningful issues exist, state that
+            clearly.
+          EOF
+
+          sed -i "s|\${MATCHED_AREAS}|${MATCHED_AREAS}|g" /tmp/review-prompt.md
+
+          agy -p "$(cat /tmp/review-prompt.md)" \
+            --model "$CARBON_MODEL" \
+            --mode plan \
+            --dangerously-skip-permissions \
+            --print-timeout 300s > /tmp/carbon-review.md
+
+      - name: Post or update PR comment
+        uses: actions/github-script@v7
+        env:
+          MATCHED_AREAS: ${{ needs.gate.outputs.matched_areas }}
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- carbon-review-comment -->';
+            const reviewBody = fs.readFileSync('/tmp/carbon-review.md', 'utf8').trim();
+            const shortSha = context.payload.pull_request.head.sha.slice(0, 7);
+
+            const body = [
+              marker,
+              `## Carbon Code Review`,
+              `> **Triggers:** \`${process.env.MATCHED_AREAS}\` | **Model:** \`${process.env.CARBON_MODEL}\` | **Commit:** \`${shortSha}\``,
+              '',
+              reviewBody || '_No review output generated._',
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+
+            const existing = comments.find(
+              (c) => c.user?.type === 'Bot' && c.body?.includes(marker),
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
