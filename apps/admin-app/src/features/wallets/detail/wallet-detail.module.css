@@ -1,0 +1,9 @@
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.closeHint {
+  margin-top: var(--primitive-space-4);
+  font-size: var(--primitive-text-sm);
+  color: var(--color-text-secondary);
+}
