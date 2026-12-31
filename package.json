@@ -7,6 +7,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "prepare": "node -e \"const fs=require('node:fs'),cp=require('node:child_process');if(fs.existsSync('.git')){try{cp.execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}}\"",
     "dev": "turbo dev",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
