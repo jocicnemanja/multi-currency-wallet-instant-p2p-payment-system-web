@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# Block direct pushes (and deletions) on protected branches (main, dev, master).
+# Push to a working branch and open a Pull Request instead.
+
+while read -r _local_ref _local_oid remote_ref _remote_oid; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/dev|refs/heads/master)
+      branch_name="${remote_ref#refs/heads/}"
+      echo "" >&2
+      echo "Blocked: Direct push to protected branch '$branch_name' is not allowed (.githooks/pre-push)." >&2
+      echo "Push your commits to a branch and open a Pull Request instead:" >&2
+      echo "  git switch -c chore/<short-name>" >&2
+      echo "  git push -u origin HEAD" >&2
+      echo "" >&2
+      exit 1
+      ;;
+  esac
+done
+
+exit 0
