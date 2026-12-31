@@ -204,6 +204,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 3.2.7(@types/node@26.6.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.12)(typescript@5.9.3))
+      vitest-axe:
+        specifier: 'catalog:'
+        version: 0.1.0(vitest@3.2.7(@types/node@26.6.12)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.12)(typescript@5.9.3)))
 
   apps/web:
     dependencies:
