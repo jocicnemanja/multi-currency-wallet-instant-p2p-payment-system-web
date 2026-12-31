@@ -61,7 +61,7 @@ Each service uses Root Directory `/` (so workspace `catalog:` and `packages/*` r
 Both apps use `node:22-alpine` → `caddy:2-alpine`:
 
 - **Build stage:** Copies workspace `package.json` manifests + `pnpm-lock.yaml` first for Docker layer caching, injects Railway `VITE_*` build `ARG`s (`VITE_API_BASE_URL`, `VITE_ENABLE_MOCKS=false`, locale/timezone), and builds with `pnpm turbo run build --filter=@repo/<app>`.
-- **Runtime stage:** Copies only `apps/<app>/dist` to `/srv` (~10–15 MB RAM), deletes `/srv/mockServiceWorker.js`, listens on `:{$PORT:8080}` (`auto_https off`, `admin off` behind Railway TLS), and configures `try_files {path} /index.html`, `/healthz` (`200 ok`), `zstd`/`gzip`, immutable caching on `/assets/*` (ADR 0003), and baseline security headers (`nosniff`, `DENY`, `Referrer-Policy`, `-Server`).
+- **Runtime stage:** Copies only `apps/<app>/dist` to `/srv` (~10–15 MB RAM), deletes `/srv/mockServiceWorker.js` unless `VITE_ENABLE_MOCKS=true` is explicitly passed at build time (allowing standalone demo deploys before a backend API exists while keeping default production builds mock-free), listens on `:{$PORT:8080}` (`auto_https off`, `admin off` behind Railway TLS), and configures `try_files {path} /index.html`, `/healthz` (`200 ok`), `zstd`/`gzip`, immutable caching on `/assets/*` (ADR 0003), and baseline security headers (`nosniff`, `DENY`, `Referrer-Policy`, `-Server`).
 
 ---
 
